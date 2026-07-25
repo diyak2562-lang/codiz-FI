@@ -1,0 +1,379 @@
+/*
+ * Code Arena — Quiz Round (MCQ)
+ * Arena Circuit Design: Split layout with question panel and timer sidebar.
+ * 20 MCQ questions, 10-minute timer, year-wise filtering.
+ */
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useAuth, getStoredMcqs } from "@/contexts/AuthContext";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import {
+  Clock,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  CheckCircle2,
+  AlertCircle,
+  Trophy,
+} from "lucide-react";
+
+interface Mcq {
+  year: string;
+  topic: string;
+  text: string;
+  options: string[];
+  answer: number;
+}
+
+const QUIZ_TIME = 600; // 10 minutes in seconds
+
+function formatTime(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+export default function QuizRound() {
+  const { currentUser, updateScore } = useAuth();
+  const [allMcqs] = useState<Mcq[]>(() => getStoredMcqs());
+  const [quizStarted, setQuizStarted] = useState(false);
+  const [quizFinished, setQuizFinished] = useState(false);
+  const [currentQ, setCurrentQ] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [timeLeft, setTimeLeft] = useState(QUIZ_TIME);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Filter MCQs by user's year
+  const mcqs = allMcqs.filter(
+    (q) => q.year === "All" || q.year === currentUser?.year
+  );
+
+  const stopTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (quizStarted && !quizFinished) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft((prev) => {
+          if (prev <= 1) {
+            stopTimer();
+            setQuizFinished(true);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => stopTimer();
+  }, [quizStarted, quizFinished, stopTimer]);
+
+  const handleStart = () => {
+    if (!currentUser) {
+      toast.error("Please sign in first.");
+      return;
+    }
+    setQuizStarted(true);
+    setCurrentQ(0);
+    setAnswers({});
+    setTimeLeft(QUIZ_TIME);
+  };
+
+  const handleSelect = (optionIndex: number) => {
+    setAnswers((prev) => ({ ...prev, [currentQ]: optionIndex }));
+  };
+
+  const handleFinish = () => {
+    stopTimer();
+    setQuizFinished(true);
+
+    let score = 0;
+    mcqs.forEach((q, i) => {
+      if (answers[i] === q.answer) score++;
+    });
+
+    const accuracy = Math.round((score / mcqs.length) * 100);
+    const completionTime = QUIZ_TIME - timeLeft;
+    const qualified = score >= 15;
+
+    updateScore({
+      quizScore: score,
+      accuracy,
+      completionTime,
+      status: qualified ? "Qualified" : "Practice more",
+    });
+
+    if (qualified) {
+      toast.success(`You scored ${score}/${mcqs.length}! Qualified for Round 2.`);
+    } else {
+      toast.warning(`You scored ${score}/${mcqs.length}. Need 15+ to qualify.`);
+    }
+  };
+
+  if (!currentUser) {
+    return (
+      <div className="flex-1 py-20">
+        <div className="container max-w-2xl text-center">
+          <h1 className="text-3xl font-heading font-bold mb-4">
+            Sign In to Start the <span className="text-cyan">MCQ Round</span>
+          </h1>
+          <p className="text-muted-foreground mb-6">
+            You need to be logged in to access the quiz.
+          </p>
+          <Link href="/register">
+            <Button className="bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]">
+              Sign In
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!quizStarted && !quizFinished) {
+    return (
+      <div className="flex-1 py-12">
+        <div className="container max-w-3xl">
+          <h1 className="text-3xl font-heading font-bold mb-3">
+            Round 1: <span className="text-cyan">MCQ Sprint</span>
+          </h1>
+          <p className="text-muted-foreground mb-8">
+            {mcqs.length} questions tailored for your year. You have 10 minutes.
+            Score 15+ to qualify for the coding round.
+          </p>
+
+          <div className="p-6 rounded-lg bg-card border border-border arena-glow mb-8">
+            <div className="grid sm:grid-cols-3 gap-4 mb-6">
+              <div className="text-center">
+                <div className="font-mono font-bold text-2xl text-cyan">{mcqs.length}</div>
+                <div className="text-xs text-muted-foreground">Questions</div>
+              </div>
+              <div className="text-center">
+                <div className="font-mono font-bold text-2xl text-amber">10:00</div>
+                <div className="text-xs text-muted-foreground">Time Limit</div>
+              </div>
+              <div className="text-center">
+                <div className="font-mono font-bold text-2xl text-success">15</div>
+                <div className="text-xs text-muted-foreground">Pass Score</div>
+              </div>
+            </div>
+            <Button
+              onClick={handleStart}
+              size="lg"
+              className="w-full gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]"
+            >
+              <Play className="w-5 h-5" />
+              Start Quiz
+            </Button>
+          </div>
+
+          <div className="text-sm text-muted-foreground space-y-2">
+            <p>Topics for {currentUser.year} year:</p>
+            <div className="flex flex-wrap gap-2">
+              {mcqs
+                .filter((q, i, arr) => arr.findIndex((x) => x.topic === x.topic) === i)
+                .map((q) => (
+                  <span
+                    key={q.topic}
+                    className="px-3 py-1 rounded-full bg-cyan/10 text-cyan text-xs font-mono border border-cyan/20"
+                  >
+                    {q.topic}
+                  </span>
+                ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (quizFinished) {
+    const score = mcqs.reduce((acc, q, i) => (answers[i] === q.answer ? acc + 1 : acc), 0);
+    const qualified = score >= 15;
+
+    return (
+      <div className="flex-1 py-12">
+        <div className="container max-w-3xl">
+          <div
+            className={`p-8 rounded-lg border text-center mb-8 ${
+              qualified
+                ? "bg-success/10 border-success/30"
+                : "bg-amber/10 border-amber/30"
+            }`}
+          >
+            {qualified ? (
+              <CheckCircle2 className="w-16 h-16 text-success mx-auto mb-4" />
+            ) : (
+              <AlertCircle className="w-16 h-16 text-amber mx-auto mb-4" />
+            )}
+            <h1 className="text-3xl font-heading font-bold mb-2">
+              {qualified ? "Qualified!" : "Keep Practicing"}
+            </h1>
+            <p className="text-lg font-mono mb-4">
+              Score: <span className="text-cyan">{score}</span> / {mcqs.length}
+            </p>
+            <p className="text-muted-foreground mb-6">
+              {qualified
+                ? "Congratulations! You can now attempt the coding round."
+                : "You need 15+ points to qualify. Review the rules and try again."}
+            </p>
+            <div className="flex gap-3 justify-center">
+              {qualified && (
+                <Link href="/coding">
+                  <Button className="gap-2 bg-cyan text-background hover:bg-cyan-dim">
+                    Go to Coding Round
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+              )}
+              <Link href="/leaderboard">
+                <Button variant="outline" className="gap-2">
+                  <Trophy className="w-4 h-4" />
+                  View Leaderboard
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const question = mcqs[currentQ];
+  const selectedAnswer = answers[currentQ];
+  const isLowTime = timeLeft <= 60;
+
+  return (
+    <div className="flex-1 py-8">
+      <div className="container max-w-5xl">
+        <div className="grid lg:grid-cols-[1fr,280px] gap-6">
+          {/* Question Panel */}
+          <div className="rounded-lg bg-card border border-border arena-glow p-6">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <span className="text-xs text-muted-foreground font-mono">
+                  Question {currentQ + 1} of {mcqs.length}
+                </span>
+                <h2 className="font-heading font-bold text-lg mt-1">
+                  {question?.text || "No questions available"}
+                </h2>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-cyan/10 text-cyan text-xs font-mono border border-cyan/20">
+                {question?.topic}
+              </span>
+            </div>
+
+            {/* Options */}
+            {question && (
+              <div className="space-y-3 mb-6">
+                {question.options.map((option, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleSelect(idx)}
+                    className={`w-full text-left p-4 rounded-lg border transition-all duration-150 ${
+                      selectedAnswer === idx
+                        ? "border-cyan bg-cyan/10 text-cyan"
+                        : "border-border bg-surface hover:border-cyan/30 hover:bg-surface-elevated"
+                    }`}
+                  >
+                    <span className="font-mono text-sm mr-3 opacity-60">
+                      {String.fromCharCode(65 + idx)}.
+                    </span>
+                    {option}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Navigation */}
+            <div className="flex items-center justify-between pt-4 border-t border-border/50">
+              <Button
+                variant="outline"
+                onClick={() => setCurrentQ((prev) => Math.max(0, prev - 1))}
+                disabled={currentQ === 0}
+                className="gap-1"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Previous
+              </Button>
+              {currentQ < mcqs.length - 1 ? (
+                <Button
+                  onClick={() => setCurrentQ((prev) => prev + 1)}
+                  className="gap-1 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleFinish}
+                  className="gap-1 bg-success text-background hover:bg-success/80 transition-all duration-150 active:scale-[0.97]"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  Finish Quiz
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-4">
+            {/* Timer */}
+            <div
+              className={`p-5 rounded-lg border text-center ${
+                isLowTime
+                  ? "bg-danger/10 border-danger/30 animate-pulse"
+                  : "bg-card border-border arena-glow"
+              }`}
+            >
+              <Clock className={`w-6 h-6 mx-auto mb-2 ${isLowTime ? "text-danger" : "text-amber"}`} />
+              <div className={`font-mono font-bold text-2xl ${isLowTime ? "text-danger" : "text-amber"}`}>
+                {formatTime(timeLeft)}
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">Time Remaining</div>
+            </div>
+
+            {/* Progress */}
+            <div className="p-5 rounded-lg bg-card border border-border">
+              <h3 className="font-heading font-bold text-sm mb-3">Progress</h3>
+              <div className="grid grid-cols-5 gap-2">
+                {mcqs.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setCurrentQ(i)}
+                    className={`w-8 h-8 rounded-md text-xs font-mono font-bold transition-all duration-100 ${
+                      i === currentQ
+                        ? "bg-cyan text-background"
+                        : answers[i] !== undefined
+                        ? "bg-cyan/20 text-cyan"
+                        : "bg-surface text-muted-foreground"
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3 text-xs text-muted-foreground">
+                {Object.keys(answers).length} of {mcqs.length} answered
+              </div>
+            </div>
+
+            {/* Quick Finish */}
+            <Button
+              variant="outline"
+              onClick={handleFinish}
+              className="w-full text-sm"
+            >
+              Submit & Finish
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

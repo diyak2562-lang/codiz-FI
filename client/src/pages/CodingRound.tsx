@@ -11,6 +11,17 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -234,6 +245,7 @@ export default function CodingRound() {
   const [timeLeft, setTimeLeft] = useState(CODING_TIME);
   const [isRunning, setIsRunning] = useState(false);
   const [inputValue, setInputValue] = useState("");
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const problems = allProblems.filter(
@@ -537,14 +549,59 @@ export default function CodingRound() {
       <div className="container max-w-7xl">
         <div className="mb-6">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-heading font-bold">Round 2: <span className="text-amber">Coding Arena</span></h1>
-              <p className="text-muted-foreground text-sm">{problems.length} problems &middot; Choose your language &middot; Write, run, and submit</p>
+            <div className="flex items-center gap-4">
+              <div>
+                <h1 className="text-2xl font-heading font-bold">Round 2: <span className="text-amber">Coding Arena</span></h1>
+                <p className="text-muted-foreground text-sm">{problems.length} problems &middot; Choose your language &middot; Write, run, and submit</p>
+              </div>
+              <div className={`flex items-center gap-2 px-4 py-2 rounded-lg border font-mono ${
+                timeLeft <= 120
+                  ? "bg-danger/10 border-danger/30 text-danger animate-pulse"
+                  : "bg-card border-border text-amber"
+              }`}>
+                <Clock className="w-4 h-4" />
+                <span className="font-bold text-lg">{formatTime(timeLeft)}</span>
+              </div>
             </div>
-            <Button onClick={handleFinishRound} className="gap-2 bg-amber text-background hover:bg-amber/80 transition-all duration-150 active:scale-[0.97]" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
-              <Flag className="w-4 h-4" />
-              Complete & Submit Round
-            </Button>
+            <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+              <AlertDialogTrigger asChild>
+                <Button className="gap-2 bg-amber text-background hover:bg-amber/80 transition-all duration-150 active:scale-[0.97]" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+                  <Flag className="w-4 h-4" />
+                  Complete & Submit Round
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="bg-card border-border">
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="flex items-center gap-2">
+                    <AlertCircle className="w-5 h-5 text-amber" />
+                    Confirm Round Submission
+                  </AlertDialogTitle>
+                  <AlertDialogDescription className="text-muted-foreground">
+                    Are you sure you want to complete and submit the coding round?
+                    This action cannot be undone. Your current scores and submissions will be finalized.
+                    <div className="mt-3 p-3 rounded-md bg-amber/10 border border-amber/20">
+                      <p className="text-sm font-mono">
+                        Accepted: <span className="text-success font-bold">{submissions.filter((s) => s.status === "Accepted").length}</span> / {problems.length}
+                        &nbsp;&middot;&nbsp;
+                        Total Points: <span className="text-cyan font-bold">{submissions.reduce((sum, s) => sum + s.points, 0)}</span>
+                      </p>
+                    </div>
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Go Back</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      handleFinishRound();
+                      setShowConfirmDialog(false);
+                    }}
+                    className="bg-amber text-background hover:bg-amber/80"
+                  >
+                    Yes, Complete Round
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
 

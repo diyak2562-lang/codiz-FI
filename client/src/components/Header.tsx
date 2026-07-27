@@ -5,7 +5,8 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Code2, Trophy, BookOpen, Home, ClipboardList, MonitorPlay, Zap } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
+import { LogOut, Shield, Code2, Trophy, BookOpen, Home, ClipboardList, MonitorPlay, Zap, Moon, Sun } from "lucide-react";
 
 const navLinks = [
   { path: "/", label: "Home", icon: Home },
@@ -16,6 +17,20 @@ const navLinks = [
   { path: "/coding", label: "Coding Round", icon: Code2 },
   { path: "/leaderboard", label: "Leaderboard", icon: Trophy },
 ];
+
+function ThemeToggleButton() {
+  const { theme, toggleTheme } = useTheme();
+  if (!toggleTheme) return null;
+  return (
+    <button
+      onClick={toggleTheme}
+      className="p-2 rounded-md border border-border hover:border-cyan/30 transition-all duration-150 hover:bg-surface"
+      title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+    >
+      {theme === "dark" ? <Sun className="w-4 h-4 text-amber" /> : <Moon className="w-4 h-4 text-cyan" />}
+    </button>
+  );
+}
 
 export default function Header() {
   const [location] = useLocation();
@@ -74,6 +89,7 @@ export default function Header() {
 
         {/* Right Side */}
         <div className="flex items-center gap-3">
+          <ThemeToggleButton />
           {currentUser ? (
             <>
               <span className="hidden sm:inline-flex items-center gap-2 text-sm font-mono px-3 py-1.5 border border-cyan/20 bg-cyan/5" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>

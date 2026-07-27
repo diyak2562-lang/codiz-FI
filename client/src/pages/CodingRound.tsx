@@ -7,8 +7,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth, getStoredProblems } from "@/contexts/AuthContext";
 import { Link } from "wouter";
+import Editor from "@monaco-editor/react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
@@ -45,6 +45,8 @@ import {
   BarChart3,
   Target,
   Zap,
+  Moon,
+  Sun,
 } from "lucide-react";
 
 interface Problem {
@@ -68,6 +70,20 @@ interface Submission {
 }
 
 const LANGUAGES = ["C", "C++", "Python", "Java"];
+
+const monacoLanguages: Record<string, string> = {
+  C: "c",
+  "C++": "cpp",
+  Python: "python",
+  Java: "java",
+};
+
+const monacoThemes: Record<string, string> = {
+  C: "vs-dark",
+  "C++": "vs-dark",
+  Python: "vs-dark",
+  Java: "vs-dark",
+};
 
 const difficultyColors: Record<string, string> = {
   Easy: "bg-success/15 text-success border-success/30",
@@ -246,6 +262,7 @@ export default function CodingRound() {
   const [isRunning, setIsRunning] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [editorTheme, setEditorTheme] = useState<"dark" | "light">("dark");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const problems = allProblems.filter(
@@ -634,7 +651,16 @@ export default function CodingRound() {
             {/* Editor */}
             <div className="rounded-lg bg-card border border-border arena-glow p-4">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-mono text-muted-foreground">Code Editor</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-mono text-muted-foreground">Code Editor</span>
+                  <button
+                    onClick={() => setEditorTheme(editorTheme === "dark" ? "light" : "dark")}
+                    className="p-1.5 rounded-md border border-border hover:border-cyan/30 transition-colors"
+                    title={`Switch to ${editorTheme === "dark" ? "light" : "dark"} mode`}
+                  >
+                    {editorTheme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber" /> : <Moon className="w-3.5 h-3.5 text-cyan" />}
+                  </button>
+                </div>
                 <Select value={selectedLang} onValueChange={setSelectedLang}>
                   <SelectTrigger className="w-36 bg-surface border-border text-sm">
                     <SelectValue />
@@ -646,13 +672,37 @@ export default function CodingRound() {
                   </SelectContent>
                 </Select>
               </div>
-              <Textarea
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                className="font-mono text-sm min-h-[300px] bg-[#0a0f1a] text-foreground border-border focus-visible:ring-cyan resize-none"
-                spellCheck={false}
-                placeholder="// Write your solution here..."
-              />
+              <div className="rounded-md overflow-hidden border border-border">
+                <Editor
+                  height="340px"
+                  language={monacoLanguages[selectedLang] || "python"}
+                  theme={editorTheme === "dark" ? "vs-dark" : "light"}
+                  value={code}
+                  onChange={(value) => setCode(value || "")}
+                  options={{
+                    fontSize: 14,
+                    fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                    minimap: { enabled: false },
+                    scrollBeyondLastLine: false,
+                    lineNumbers: "on",
+                    renderLineHighlight: "line",
+                    automaticLayout: true,
+                    tabSize: 4,
+                    wordWrap: "on",
+                    padding: { top: 12, bottom: 12 },
+                    smoothScrolling: true,
+                    cursorBlinking: "smooth",
+                    cursorStyle: "line",
+                    matchBrackets: "always",
+                    autoClosingBrackets: "always",
+                    autoClosingOvertype: "always",
+                    autoClosingQuotes: "always",
+                    bracketPairColorization: { enabled: true },
+                    suggestOnTriggerCharacters: true,
+                    quickSuggestions: true,
+                  }}
+                />
+              </div>
               <div className="mt-3 flex items-center gap-2">
                 <Input
                   value={inputValue}

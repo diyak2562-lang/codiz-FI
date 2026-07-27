@@ -183,6 +183,7 @@ function StatusBadge({ status }: { status: string }) {
     Qualified: { color: "text-success", bg: "bg-success/10 border-success/20" },
     "Practice more": { color: "text-amber", bg: "bg-amber/10 border-amber/20" },
     "Coding round started": { color: "text-cyan", bg: "bg-cyan/10 border-cyan/20" },
+    "Coding round completed": { color: "text-cyan", bg: "bg-cyan/10 border-cyan/20" },
     Registered: { color: "text-muted-foreground", bg: "bg-surface border-border/30" },
   };
 

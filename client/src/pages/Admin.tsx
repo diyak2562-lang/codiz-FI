@@ -173,7 +173,7 @@ function ParticipantsTab({ users }: { users: any[] }) {
                   <td className="px-5 py-3">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${
                       user.status === "Qualified" ? "bg-success/10 text-success border-success/20" :
-                      user.status === "Coding round started" ? "bg-cyan/10 text-cyan border-cyan/20" :
+                      user.status === "Coding round started" || user.status === "Coding round completed" ? "bg-cyan/10 text-cyan border-cyan/20" :
                       "bg-amber/10 text-amber border-amber/20"
                     }`}>
                       {user.status}

@@ -84,3 +84,8 @@ A bold angular "CA" monogram with a lightning bolt cut through the negative spac
 
 ### Signature Brand Color
 **Electric Cyan (#22D3EE)** — the unmistakable glow that defines every active state, every selection, every moment of competition.
+## Style Decisions (from review)
+- Signed-out competition routes must render as "arena gate" pages with HUD panels, round status data, and competitive context — never plain centered sign-in prompts.
+- Push angular precision: sharper panel silhouettes, bracket-like frames, cyan edge glows, tournament-interface geometry. Rounded pills only for secondary interactions.
+- Every protected route gets data/HUD elements even in locked state: round status, qualification requirement, problem count, timer placeholder.
+- Logo: angular "CA" monogram with cyan lightning/arena-wall motif — not generic code icon.

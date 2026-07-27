@@ -16,6 +16,9 @@ import {
   CheckCircle2,
   AlertCircle,
   Trophy,
+  Lock,
+  Target,
+  ArrowRight,
 } from "lucide-react";
 
 interface Mcq {
@@ -116,19 +119,48 @@ export default function QuizRound() {
 
   if (!currentUser) {
     return (
-      <div className="flex-1 py-20">
-        <div className="container max-w-2xl text-center">
-          <h1 className="text-3xl font-heading font-bold mb-4">
-            Sign In to Start the <span className="text-cyan">MCQ Round</span>
-          </h1>
-          <p className="text-muted-foreground mb-6">
-            You need to be logged in to access the quiz.
-          </p>
-          <Link href="/register">
-            <Button className="bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]">
-              Sign In
-            </Button>
-          </Link>
+      <div className="flex-1 py-12">
+        <div className="container max-w-4xl">
+          <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
+            <div className="absolute inset-0 opacity-5" style={{
+              backgroundImage: "linear-gradient(rgba(34,211,238,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.3) 1px, transparent 1px)",
+              backgroundSize: "40px 40px"
+            }} />
+            <div className="relative z-10">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-12 h-12 rounded-lg bg-amber/10 border border-amber/30 flex items-center justify-center">
+                  <Lock className="w-6 h-6 text-amber" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-heading font-bold">MCQ Round — <span className="text-cyan">Access Required</span></h1>
+                  <p className="text-sm text-muted-foreground">Sign in to attempt the 20 MCQ questions and qualify for the coding round.</p>
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-3 gap-3 mb-6">
+                <div className="p-3 rounded-md bg-surface border border-border/50">
+                  <Target className="w-4 h-4 text-cyan mb-1" />
+                  <div className="font-mono font-bold text-xl">20</div>
+                  <div className="text-xs text-muted-foreground">Questions</div>
+                </div>
+                <div className="p-3 rounded-md bg-surface border border-border/50">
+                  <Clock className="w-4 h-4 text-amber mb-1" />
+                  <div className="font-mono font-bold text-xl">10:00</div>
+                  <div className="text-xs text-muted-foreground">Time Limit</div>
+                </div>
+                <div className="p-3 rounded-md bg-surface border border-border/50">
+                  <Trophy className="w-4 h-4 text-success mb-1" />
+                  <div className="font-mono font-bold text-xl">15+</div>
+                  <div className="text-xs text-muted-foreground">To Qualify</div>
+                </div>
+              </div>
+              <Link href="/register">
+                <button className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97] inline-flex items-center px-6 py-2.5 text-sm font-medium" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)", border: "none" }}>
+                  Sign In to Enter
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     );

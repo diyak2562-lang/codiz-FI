@@ -1,11 +1,11 @@
 /*
  * Code Arena Header — Arena Circuit Design
- * Sticky navigation with angular cyan accent. Admin link hidden for non-admins.
+ * Sticky navigation with angular CA monogram, HUD-style nav, admin hidden for non-admins.
  */
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Code2, Trophy, BookOpen, Home, ClipboardList, MonitorPlay } from "lucide-react";
+import { LogOut, Shield, Code2, Trophy, BookOpen, Home, ClipboardList, MonitorPlay, Zap } from "lucide-react";
 
 const navLinks = [
   { path: "/", label: "Home", icon: Home },
@@ -22,31 +22,35 @@ export default function Header() {
   const { currentUser, isAdmin, logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 bg-background/85 backdrop-blur-xl border-b border-border">
+    <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border">
       <div className="container flex items-center justify-between h-16 gap-4">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-9 h-9 rounded-md bg-cyan flex items-center justify-center">
-            <Code2 className="w-5 h-5 text-background" />
+        {/* Brand — Angular CA Monogram */}
+        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <div className="relative w-10 h-10 flex items-center justify-center">
+            <div className="absolute inset-0 bg-cyan/10 border border-cyan/40" style={{ clipPath: "polygon(15% 0%, 100% 0%, 85% 100%, 0% 100%)" }} />
+            <Zap className="w-5 h-5 text-cyan relative z-10" />
           </div>
-          <span className="font-heading font-bold text-lg tracking-tight">
+          <span className="font-heading font-extrabold text-lg tracking-tight">
             CODE<span className="text-cyan">ARENA</span>
           </span>
         </Link>
 
         {/* Nav Links */}
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-0.5">
           {navLinks.map((link) => {
             const isActive = location === link.path;
             return (
               <Link key={link.path} href={link.path}>
                 <span
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-all duration-150 ${
+                  className={`relative flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all duration-150 ${
                     isActive
-                      ? "bg-cyan/15 text-cyan"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                      ? "text-cyan"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-cyan" />
+                  )}
                   {link.label}
                 </span>
               </Link>
@@ -55,10 +59,10 @@ export default function Header() {
           {isAdmin && (
             <Link href="/admin">
               <span
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-all duration-150 ${
+                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all duration-150 ${
                   location === "/admin"
-                    ? "bg-amber/15 text-amber"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                    ? "text-amber"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Shield className="w-3.5 h-3.5" />
@@ -72,8 +76,8 @@ export default function Header() {
         <div className="flex items-center gap-3">
           {currentUser ? (
             <>
-              <span className="hidden sm:inline-flex items-center gap-2 text-sm font-mono px-3 py-1.5 rounded-full bg-cyan/10 text-cyan border border-cyan/20">
-                <span className="w-2 h-2 rounded-full bg-cyan animate-pulse" />
+              <span className="hidden sm:inline-flex items-center gap-2 text-sm font-mono px-3 py-1.5 border border-cyan/20 bg-cyan/5" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse" />
                 {currentUser.role === "admin" ? "Admin" : currentUser.name}
               </span>
               <Button
@@ -88,7 +92,7 @@ export default function Header() {
             </>
           ) : (
             <Link href="/register">
-              <Button size="sm" className="gap-1.5 bg-cyan text-background hover:bg-cyan-dim transition-colors duration-150">
+              <Button size="sm" className="gap-1.5 bg-cyan text-background hover:bg-cyan-dim transition-colors duration-150" style={{ clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)" }}>
                 Enter Arena
               </Button>
             </Link>
@@ -104,10 +108,10 @@ export default function Header() {
             return (
               <Link key={link.path} href={link.path}>
                 <span
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                     isActive
-                      ? "bg-cyan/15 text-cyan"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                      ? "text-cyan"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {link.label}
@@ -118,10 +122,10 @@ export default function Header() {
           {isAdmin && (
             <Link href="/admin">
               <span
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                   location === "/admin"
-                    ? "bg-amber/15 text-amber"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                    ? "text-amber"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Shield className="w-3 h-3" />

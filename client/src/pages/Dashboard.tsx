@@ -1,10 +1,11 @@
 /*
  * Code Arena — Student Dashboard
- * Arena Circuit Design: Status cards, progress tracking, competition stats.
+ * Arena Circuit: Arena gate for signed-out users, HUD stats for logged-in users.
  */
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Target,
   Code2,
@@ -12,6 +13,10 @@ import {
   Clock,
   CheckCircle2,
   ArrowRight,
+  Lock,
+  Zap,
+  BarChart3,
+  TrendingUp,
   Shield,
 } from "lucide-react";
 
@@ -20,21 +25,67 @@ export default function Dashboard() {
 
   if (!currentUser) {
     return (
-      <div className="flex-1 py-20">
-        <div className="container max-w-2xl text-center">
-          <h1 className="text-3xl font-heading font-bold mb-4">
-            Welcome to the <span className="text-cyan">Arena</span>
-          </h1>
-          <p className="text-muted-foreground mb-8">
-            Sign in or register to view your dashboard, track progress, and start
-            competing.
-          </p>
-          <Link href="/register">
-            <Button className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]">
-              Enter the Arena
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
+      <div className="flex-1 py-12">
+        <div className="container max-w-4xl">
+          {/* Arena Gate — Signed Out */}
+          <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
+            <div className="absolute inset-0 opacity-5" style={{
+              backgroundImage: "linear-gradient(rgba(34,211,238,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.3) 1px, transparent 1px)",
+              backgroundSize: "40px 40px"
+            }} />
+            <div className="relative z-10">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-12 h-12 rounded-lg bg-cyan/10 border border-cyan/30 flex items-center justify-center">
+                  <Lock className="w-6 h-6 text-cyan" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-heading font-bold">Welcome to the <span className="text-cyan">Arena</span></h1>
+                  <p className="text-sm text-muted-foreground">Sign in or register to view your dashboard, track progress, and start competing.</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                {[
+                  { label: "Questions", value: "20", icon: Target },
+                  { label: "Problems", value: "6", icon: Code2 },
+                  { label: "Rounds", value: "2", icon: Trophy },
+                  { label: "Years", value: "3", icon: BarChart3 },
+                ].map((stat) => (
+                  <div key={stat.label} className="p-3 rounded-md bg-surface border border-border/50">
+                    <stat.icon className="w-4 h-4 text-cyan mb-1" />
+                    <div className="font-mono font-bold text-xl">{stat.value}</div>
+                    <div className="text-xs text-muted-foreground">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3 mb-6">
+                <div className="p-4 rounded-md border border-border/50 bg-surface/50">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-2 h-2 rounded-full bg-amber animate-pulse" />
+                    <span className="text-xs font-mono text-muted-foreground">ROUND 1 STATUS</span>
+                  </div>
+                  <div className="text-sm font-heading font-bold">MCQ Sprint — 20 Questions</div>
+                  <div className="text-xs text-muted-foreground mt-1">Year-wise topics &middot; 10 min timer</div>
+                </div>
+                <div className="p-4 rounded-md border border-border/50 bg-surface/50">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-2 h-2 rounded-full bg-muted-foreground" />
+                    <span className="text-xs font-mono text-muted-foreground">ROUND 2 STATUS</span>
+                  </div>
+                  <div className="text-sm font-heading font-bold">Coding Arena — 6 Problems</div>
+                  <div className="text-xs text-muted-foreground mt-1">Easy &middot; Medium &middot; Hard &middot; Any language</div>
+                </div>
+              </div>
+
+              <Link href="/register">
+                <button className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97] inline-flex items-center px-6 py-2.5 text-sm font-medium" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+                  Enter the Arena
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -54,7 +105,7 @@ export default function Dashboard() {
           </p>
           <div className="grid sm:grid-cols-2 gap-4">
             <Link href="/admin">
-              <div className="p-5 rounded-lg bg-card border border-border hover:arena-glow-strong transition-all duration-300 cursor-pointer">
+              <div className="p-5 rounded-lg bg-card border border-border hover:border-amber/30 transition-all duration-300 cursor-pointer">
                 <Shield className="w-6 h-6 text-amber mb-3" />
                 <h3 className="font-heading font-bold mb-1">Admin Panel</h3>
                 <p className="text-sm text-muted-foreground">
@@ -63,7 +114,7 @@ export default function Dashboard() {
               </div>
             </Link>
             <Link href="/leaderboard">
-              <div className="p-5 rounded-lg bg-card border border-border hover:arena-glow-strong transition-all duration-300 cursor-pointer">
+              <div className="p-5 rounded-lg bg-card border border-border hover:border-cyan/30 transition-all duration-300 cursor-pointer">
                 <Trophy className="w-6 h-6 text-cyan mb-3" />
                 <h3 className="font-heading font-bold mb-1">Leaderboard</h3>
                 <p className="text-sm text-muted-foreground">
@@ -77,139 +128,172 @@ export default function Dashboard() {
     );
   }
 
-  const qualified = currentUser.quizScore >= 15;
+  const qualified = (currentUser.quizScore ?? 0) >= 15;
+  const isComplete = currentUser.status === "Coding round completed";
 
   return (
     <div className="flex-1 py-12">
-      <div className="container max-w-4xl">
-        {/* Header */}
-        <div className="mb-10">
-          <h1 className="text-3xl font-heading font-bold mb-1">
-            Welcome, <span className="text-cyan">{currentUser.name}</span>
-          </h1>
-          <p className="text-muted-foreground">
-            {currentUser.year} Year &middot; {currentUser.email}
-          </p>
-        </div>
-
-        {/* Status Banner */}
-        <div
-          className={`p-5 rounded-lg mb-8 border ${
-            qualified
-              ? "bg-success/10 border-success/30"
-              : "bg-surface border-border"
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            {qualified ? (
-              <CheckCircle2 className="w-6 h-6 text-success" />
-            ) : (
-              <Target className="w-6 h-6 text-amber" />
-            )}
-            <div>
-              <h3 className="font-heading font-bold">
-                {qualified ? "Qualified for Round 2" : "Round 1 In Progress"}
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                {qualified
-                  ? `You scored ${currentUser.quizScore}/20. You can now attempt the coding round.`
-                  : "Complete the MCQ round and score 15+ to unlock the coding round."}
-              </p>
-            </div>
+      <div className="container max-w-5xl">
+        {/* Player Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-2xl font-heading font-bold">
+              Your <span className="text-cyan">Arena</span> Dashboard
+            </h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              {currentUser.name} &middot; {currentUser.year} Year &middot; {currentUser.email}
+            </p>
           </div>
+          <Badge variant="outline" className={`font-mono ${qualified ? "border-success/30 text-success" : "border-amber/30 text-amber"}`}>
+            {qualified ? "QUALIFIED" : "NEEDS 15+ IN MCQ"}
+          </Badge>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-          <StatBox
-            icon={<Target className="w-5 h-5" />}
-            label="MCQ Score"
-            value={`${currentUser.quizScore}/20`}
-            color="cyan"
-          />
-          <StatBox
-            icon={<Trophy className="w-5 h-5" />}
-            label="Accuracy"
-            value={`${currentUser.accuracy}%`}
-            color="success"
-          />
-          <StatBox
-            icon={<Clock className="w-5 h-5" />}
-            label="Completion"
-            value={`${currentUser.completionTime}s`}
-            color="amber"
-          />
-          <StatBox
-            icon={<Code2 className="w-5 h-5" />}
-            label="Problems Solved"
-            value={`${currentUser.solvedProblems}/6`}
-            color="cyan"
-          />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <Card className="bg-card border-border">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs font-mono text-muted-foreground flex items-center gap-2">
+                <Target className="w-3.5 h-3.5" />
+                MCQ SCORE
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="font-mono text-3xl font-bold">{currentUser.quizScore ?? 0}<span className="text-base text-muted-foreground">/20</span></div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card border-border">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs font-mono text-muted-foreground flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                SOLVED
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="font-mono text-3xl font-bold">{currentUser.solvedProblems ?? 0}<span className="text-base text-muted-foreground">/6</span></div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card border-border">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs font-mono text-muted-foreground flex items-center gap-2">
+                <TrendingUp className="w-3.5 h-3.5" />
+                ACCURACY
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="font-mono text-3xl font-bold">{currentUser.accuracy ?? 0}<span className="text-base text-muted-foreground">%</span></div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card border-border">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs font-mono text-muted-foreground flex items-center gap-2">
+                <Clock className="w-3.5 h-3.5" />
+                TIME
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="font-mono text-3xl font-bold">{formatSeconds(currentUser.completionTime ?? 0)}</div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Quick Actions */}
-        <h2 className="font-heading font-bold text-xl mb-4">Quick Actions</h2>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <h2 className="font-heading font-bold text-lg mb-4">Quick Actions</h2>
+        <div className="grid sm:grid-cols-2 gap-4 mb-8">
           <Link href="/quiz">
-            <div className="p-5 rounded-lg bg-card border border-border hover:arena-glow-strong transition-all duration-300 cursor-pointer group">
-              <Target className="w-6 h-6 text-cyan mb-3" />
-              <h3 className="font-heading font-bold mb-1">MCQ Round</h3>
-              <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">
-                {currentUser.quizScore > 0
-                  ? `Current score: ${currentUser.quizScore}/20`
-                  : "20 questions, 10 minutes"}
-              </p>
-            </div>
+            <Card className="bg-card border-border hover:border-cyan/30 transition-colors cursor-pointer group">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-heading font-bold text-lg group-hover:text-cyan transition-colors">MCQ Round</h3>
+                    <p className="text-sm text-muted-foreground mt-1">20 questions &middot; 10 minutes</p>
+                    {currentUser.quizScore !== undefined && currentUser.quizScore > 0 && (
+                      <p className="text-xs text-cyan font-mono mt-2">Current score: {currentUser.quizScore}/20</p>
+                    )}
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-cyan group-hover:translate-x-1 transition-all" />
+                </div>
+              </CardContent>
+            </Card>
           </Link>
-          <Link href="/coding">
-            <div className="p-5 rounded-lg bg-card border border-border hover:arena-glow-strong transition-all duration-300 cursor-pointer group">
-              <Code2 className="w-6 h-6 text-amber mb-3" />
-              <h3 className="font-heading font-bold mb-1">Coding Round</h3>
-              <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">
-                {qualified ? "6 problems available" : "Unlock with 15+ MCQ points"}
-              </p>
-            </div>
-          </Link>
-          <Link href="/leaderboard">
-            <div className="p-5 rounded-lg bg-card border border-border hover:arena-glow-strong transition-all duration-300 cursor-pointer group">
-              <Trophy className="w-6 h-6 text-cyan mb-3" />
-              <h3 className="font-heading font-bold mb-1">Leaderboard</h3>
-              <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">
-                Check your rank among all participants
-              </p>
-            </div>
+
+          <Link href={qualified ? "/coding" : "#"}>
+            <Card className={`bg-card border-border transition-colors ${qualified ? "hover:border-cyan/30 cursor-pointer group" : "opacity-60"}`}>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-heading font-bold text-lg">Coding Round</h3>
+                      {!qualified && <Lock className="w-4 h-4 text-amber" />}
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">6 problems &middot; 30 minutes &middot; Any language</p>
+                    {!qualified && (
+                      <p className="text-xs text-amber mt-2 font-mono">Score 15+ in MCQ to unlock</p>
+                    )}
+                    {qualified && (
+                      <div className="flex gap-2 mt-3">
+                        <span className="px-2 py-0.5 rounded text-xs font-mono bg-success/10 text-success border border-success/20">2 Easy</span>
+                        <span className="px-2 py-0.5 rounded text-xs font-mono bg-amber/10 text-amber border border-amber/20">2 Medium</span>
+                        <span className="px-2 py-0.5 rounded text-xs font-mono bg-danger/10 text-danger border border-danger/20">2 Hard</span>
+                      </div>
+                    )}
+                  </div>
+                  {qualified && (
+                    <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-cyan group-hover:translate-x-1 transition-all" />
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </Link>
         </div>
+
+        {/* Round Status */}
+        <Card className="bg-card border-border">
+          <CardHeader>
+            <CardTitle className="text-sm font-heading flex items-center gap-2">
+              <Zap className="w-4 h-4 text-cyan" />
+              Competition Status
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className={`w-3 h-3 rounded-full ${currentUser.quizScore !== undefined ? "bg-success" : "bg-muted"}`} />
+                <div className="flex-1">
+                  <span className="text-sm font-medium">Round 1: MCQ Sprint</span>
+                  <span className="text-xs text-muted-foreground ml-2">
+                    {currentUser.quizScore !== undefined ? `— Scored ${currentUser.quizScore}/20` : "— Not attempted"}
+                  </span>
+                </div>
+                <Badge variant="outline" className={`font-mono text-xs ${currentUser.quizScore !== undefined ? (qualified ? "border-success/30 text-success" : "border-amber/30 text-amber") : "border-muted/30 text-muted-foreground"}`}>
+                  {currentUser.quizScore !== undefined ? (qualified ? "QUALIFIED" : "NOT QUALIFIED") : "PENDING"}
+                </Badge>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className={`w-3 h-3 rounded-full ${currentUser.solvedProblems !== undefined && currentUser.solvedProblems > 0 ? "bg-success" : qualified ? "bg-amber" : "bg-muted"}`} />
+                <div className="flex-1">
+                  <span className="text-sm font-medium">Round 2: Coding Arena</span>
+                  <span className="text-xs text-muted-foreground ml-2">
+                    {currentUser.solvedProblems !== undefined && currentUser.solvedProblems > 0 ? `— ${currentUser.solvedProblems} problems solved` : qualified ? "— Available" : "— Locked"}
+                  </span>
+                </div>
+                <Badge variant="outline" className={`font-mono text-xs ${isComplete ? "border-success/30 text-success" : currentUser.solvedProblems !== undefined && currentUser.solvedProblems > 0 ? "border-cyan/30 text-cyan" : qualified ? "border-amber/30 text-amber" : "border-muted/30 text-muted-foreground"}`}>
+                  {isComplete ? "COMPLETED" : currentUser.solvedProblems !== undefined && currentUser.solvedProblems > 0 ? "IN PROGRESS" : qualified ? "UNLOCKED" : "LOCKED"}
+                </Badge>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
 }
 
-function StatBox({
-  icon,
-  label,
-  value,
-  color,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  color: string;
-}) {
-  const colorMap: Record<string, string> = {
-    cyan: "text-cyan bg-cyan/10",
-    amber: "text-amber bg-amber/10",
-    success: "text-success bg-success/10",
-  };
-  const cls = colorMap[color] || colorMap.cyan;
-
-  return (
-    <div className="p-4 rounded-lg bg-card border border-border arena-glow">
-      <div className={`w-9 h-9 rounded-md flex items-center justify-center mb-3 ${cls}`}>
-        {icon}
-      </div>
-      <div className="font-mono font-bold text-lg">{value}</div>
-      <div className="text-xs text-muted-foreground">{label}</div>
-    </div>
-  );
+function formatSeconds(s: number): string {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 }

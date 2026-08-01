@@ -5,7 +5,7 @@
  * Locked/unauthorized states render as arena gates with HUD data.
  */
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useAuth, getStoredProblems } from "@/contexts/AuthContext";
+import { useAuth, getStoredProblems, getStoredMcqs } from "@/contexts/AuthContext";
 import { Link } from "wouter";
 import Editor from "@monaco-editor/react";
 import { Button } from "@/components/ui/button";
@@ -246,7 +246,7 @@ function formatTime(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-const CODING_TIME = 1800;
+const CODING_TIME = 3600;
 
 export default function CodingRound() {
   const { currentUser, updateScore } = useAuth();
@@ -417,7 +417,7 @@ export default function CodingRound() {
                 </div>
                 <div className="p-3 rounded-md bg-surface border border-border/50">
                   <Clock className="w-4 h-4 text-amber mb-1" />
-                  <div className="font-mono font-bold text-xl">30:00</div>
+                  <div className="font-mono font-bold text-xl">60:00</div>
                   <div className="text-xs text-muted-foreground">Time Limit</div>
                 </div>
                 <div className="p-3 rounded-md bg-surface border border-border/50">
@@ -465,7 +465,7 @@ export default function CodingRound() {
                     <Target className="w-4 h-4 text-amber" />
                     <span className="text-xs font-mono text-muted-foreground">YOUR MCQ SCORE</span>
                   </div>
-                  <div className="font-mono font-bold text-2xl text-amber">{currentUser.quizScore}/20</div>
+                  <div className="font-mono font-bold text-2xl text-amber">{currentUser.quizScore}/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === currentUser.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</div>
                   <div className="text-xs text-muted-foreground mt-1">Need 15+ to qualify</div>
                 </div>
                 <div className="p-4 rounded-md bg-surface border border-border/50">
@@ -474,7 +474,7 @@ export default function CodingRound() {
                     <span className="text-xs font-mono text-muted-foreground">CODING ROUND</span>
                   </div>
                   <div className="font-mono font-bold text-2xl text-muted-foreground">LOCKED</div>
-                  <div className="text-xs text-muted-foreground mt-1">6 problems &middot; 30 minutes</div>
+                  <div className="text-xs text-muted-foreground mt-1">6 problems &middot; 60 minutes</div>
                 </div>
               </div>
               <Link href="/quiz">

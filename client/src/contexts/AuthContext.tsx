@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { defaultMcqBank } from "@/data/mcqData";
+import { defaultCodingProblems } from "@/data/codingData";
 
 export interface User {
   id: string;
@@ -96,111 +98,19 @@ const defaultUsers: User[] = [
   },
 ];
 
-const defaultMcqs = [
-  { year: "All", topic: "C", text: "What is the size of an int data type in C on most systems?", options: ["2 bytes", "4 bytes", "8 bytes", "16 bytes"], answer: 1 },
-  { year: "All", topic: "C", text: "Which of the following is NOT a valid C data type?", options: ["float", "double", "real", "char"], answer: 2 },
-  { year: "All", topic: "C", text: "What does printf() function return?", options: ["void", "int (number of characters printed)", "string", "float"], answer: 1 },
-  { year: "All", topic: "C", text: "Which operator is used for bitwise AND in C?", options: ["&&", "&", "||", "|"], answer: 1 },
-  { year: "All", topic: "C", text: "What is the output of: int a=5; printf('%d', a++);", options: ["5", "6", "4", "Error"], answer: 0 },
-  { year: "1st", topic: "C", text: "Which function is used to read a string in C?", options: ["scanf()", "gets()", "Both A and B", "None"], answer: 2 },
-  { year: "1st", topic: "C", text: "What is a pointer in C?", options: ["A variable that stores the address of another variable", "A data type", "A function", "A keyword"], answer: 0 },
-  { year: "1st", topic: "C", text: "Which loop checks the condition after execution?", options: ["for", "while", "do-while", "if"], answer: 2 },
-  { year: "1st", topic: "C", text: "What is the default value of a static variable in C?", options: ["0", "1", "Garbage", "-1"], answer: 0 },
-  { year: "1st", topic: "C", text: "Which header file is needed for malloc()?", options: ["stdio.h", "stdlib.h", "math.h", "string.h"], answer: 1 },
-  { year: "All", topic: "Python", text: "Which keyword is used to define a function in Python?", options: ["func", "function", "def", "define"], answer: 2 },
-  { year: "All", topic: "Python", text: "What is the output of: print(type([]))", options: ["<class 'list'>", "<class 'array'>", "<class 'tuple'>", "<class 'dict'>"], answer: 0 },
-  { year: "All", topic: "Python", text: "Which method adds an element to the end of a list?", options: ["add()", "append()", "insert()", "push()"], answer: 1 },
-  { year: "All", topic: "Python", text: "What does len() return for a string?", options: ["The last character", "Number of characters", "Byte count", "Word count"], answer: 1 },
-  { year: "All", topic: "Python", text: "Which is NOT a valid Python loop?", options: ["for", "while", "do-while", "None of these"], answer: 2 },
-  { year: "1st", topic: "Python", text: "What is the correct way to create a dictionary in Python?", options: ["dict = []", "dict = ()", "dict = {}", "dict = <>"], answer: 2 },
-  { year: "1st", topic: "Python", text: "Which operator is used for exponentiation in Python?", options: ["^", "**", "//", "%"], answer: 1 },
-  { year: "1st", topic: "Python", text: "What does 'pass' do in Python?", options: ["Exits the program", "Does nothing (placeholder)", "Skips iteration", "Returns value"], answer: 1 },
-  { year: "1st", topic: "Python", text: "How do you start a comment in Python?", options: ["//", "/*", "#", "--"], answer: 2 },
-  { year: "1st", topic: "Python", text: "Which data type is immutable in Python?", options: ["list", "dict", "tuple", "set"], answer: 2 },
-  { year: "2nd", topic: "MySQL", text: "Which SQL keyword is used to retrieve data?", options: ["GET", "FETCH", "SELECT", "RETRIEVE"], answer: 2 },
-  { year: "2nd", topic: "MySQL", text: "What does PRIMARY KEY constraint do?", options: ["Allows null values", "Uniquely identifies each record", "Sets default value", "Allows duplicates"], answer: 1 },
-  { year: "2nd", topic: "MySQL", text: "Which command is used to remove a table?", options: ["DELETE", "REMOVE", "DROP", "TRUNCATE"], answer: 2 },
-  { year: "2nd", topic: "MySQL", text: "What is the purpose of GROUP BY clause?", options: ["To filter rows", "To group rows with same values", "To sort data", "To join tables"], answer: 1 },
-  { year: "2nd", topic: "MySQL", text: "Which join returns all rows from both tables?", options: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL OUTER JOIN"], answer: 3 },
-  { year: "2nd", topic: "DSA", text: "What is the time complexity of binary search?", options: ["O(n)", "O(n²)", "O(log n)", "O(1)"], answer: 2 },
-  { year: "2nd", topic: "DSA", text: "Which data structure uses LIFO?", options: ["Queue", "Stack", "Array", "Linked List"], answer: 1 },
-  { year: "2nd", topic: "DSA", text: "What is the worst-case time complexity of quicksort?", options: ["O(n log n)", "O(n)", "O(n²)", "O(log n)"], answer: 2 },
-  { year: "2nd", topic: "DSA", text: "Which traversal visits left subtree, root, then right subtree?", options: ["Pre-order", "In-order", "Post-order", "Level-order"], answer: 1 },
-  { year: "2nd", topic: "DSA", text: "What does DFS stand for?", options: ["Data Flow Structure", "Depth First Search", "Direct File System", "Dynamic Flow Search"], answer: 1 },
-  { year: "3rd", topic: "Java", text: "Which keyword is used for inheritance in Java?", options: ["inherits", "extends", "implements", "super"], answer: 1 },
-  { year: "3rd", topic: "Java", text: "What is the default value of a boolean in Java?", options: ["true", "false", "null", "0"], answer: 1 },
-  { year: "3rd", topic: "Java", text: "Which method is the entry point of a Java program?", options: ["start()", "run()", "main()", "init()"], answer: 2 },
-  { year: "3rd", topic: "Java", text: "What does 'final' keyword mean for a class?", options: ["Abstract", "Cannot be inherited", "Cannot be instantiated", "Must be abstract"], answer: 1 },
-  { year: "3rd", topic: "Java", text: "Which collection allows duplicate values?", options: ["Set", "List", "Map", "All of them"], answer: 1 },
-  { year: "3rd", topic: "MySQL", text: "What is a stored procedure in MySQL?", options: ["A table structure", "A pre-compiled SQL code saved in the database", "A trigger", "A view"], answer: 1 },
-  { year: "3rd", topic: "MySQL", text: "Which normal form removes partial dependencies?", options: ["1NF", "2NF", "3NF", "BCNF"], answer: 1 },
-  { year: "3rd", topic: "MySQL", text: "What does ACID stand for in databases?", options: ["Atomic, Consistent, Isolated, Durable", "Active, Complete, Independent, Dynamic", "Auto, Config, Index, Data", "None of these"], answer: 0 },
-  { year: "3rd", topic: "MySQL", text: "Which command adds a new column to a table?", options: ["ALTER TABLE ... ADD", "UPDATE TABLE ... ADD", "MODIFY TABLE ... ADD", "INSERT TABLE ... ADD"], answer: 0 },
-  { year: "3rd", topic: "MySQL", text: "What is an index in MySQL?", options: ["A table", "A data structure that improves speed of retrieval", "A constraint", "A data type"], answer: 1 },
-];
+// MCQ questions are loaded from @/data/mcqData
+// Using a minimal fallback set — the real questions come from defaultMcqBank
+const defaultMcqs = defaultMcqBank.map(({ year, topic, text, options, answer, weight }) => ({
+  year,
+  topic,
+  text,
+  options,
+  answer,
+  ...(weight ? { weight } : {}),
+}));
 
-const defaultProblems = [
-  {
-    id: generateId(),
-    year: "All",
-    difficulty: "Easy",
-    title: "Reverse a String",
-    description: "Write a program to reverse a given string. Input: a single string. Output: the reversed string.",
-    sampleInput: "hello",
-    expectedOutput: "olleh",
-    points: 10,
-  },
-  {
-    id: generateId(),
-    year: "All",
-    difficulty: "Easy",
-    title: "Sum of Digits",
-    description: "Given a positive integer, calculate the sum of all its digits. Input: a single integer. Output: the sum of its digits.",
-    sampleInput: "12345",
-    expectedOutput: "15",
-    points: 10,
-  },
-  {
-    id: generateId(),
-    year: "All",
-    difficulty: "Medium",
-    title: "Palindrome Check",
-    description: "Check if a given string is a palindrome. A palindrome reads the same forwards and backwards. Input: a string. Output: 'Yes' if palindrome, 'No' otherwise.",
-    sampleInput: "racecar",
-    expectedOutput: "Yes",
-    points: 20,
-  },
-  {
-    id: generateId(),
-    year: "All",
-    difficulty: "Medium",
-    title: "Fibonacci Series",
-    description: "Print the first N terms of the Fibonacci series. Input: a single integer N. Output: N Fibonacci numbers separated by spaces.",
-    sampleInput: "7",
-    expectedOutput: "0 1 1 2 3 5 8",
-    points: 20,
-  },
-  {
-    id: generateId(),
-    year: "All",
-    difficulty: "Hard",
-    title: "Prime Number Check",
-    description: "Check if a given number is prime. Input: a single integer. Output: 'Prime' if the number is prime, 'Not Prime' otherwise.",
-    sampleInput: "29",
-    expectedOutput: "Prime",
-    points: 30,
-  },
-  {
-    id: generateId(),
-    year: "All",
-    difficulty: "Hard",
-    title: "Matrix Transpose",
-    description: "Given a 3x3 matrix, print its transpose. Input: 9 integers representing a 3x3 matrix row-wise. Output: the transposed matrix.",
-    sampleInput: "1 2 3 4 5 6 7 8 9",
-    expectedOutput: "1 4 7\\n2 5 8\\n3 6 9",
-    points: 30,
-  },
-];
+// Coding problems are loaded from @/data/codingData
+const defaultProblems = defaultCodingProblems;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);

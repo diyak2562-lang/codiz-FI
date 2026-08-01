@@ -7,6 +7,17 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth, getStoredMcqs } from "@/contexts/AuthContext";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import {
   Clock,
@@ -44,6 +55,7 @@ export default function QuizRound() {
   const [quizFinished, setQuizFinished] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [timeLeft, setTimeLeft] = useState(QUIZ_TIME);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -95,11 +107,14 @@ export default function QuizRound() {
     setQuizFinished(true);
 
     let score = 0;
+    let totalPossible = 0;
     mcqs.forEach((q, i) => {
-      if (answers[i] === q.answer) score++;
+      const weight = (q as any).weight || 1;
+      totalPossible += weight;
+      if (answers[i] === q.answer) score += weight;
     });
 
-    const accuracy = Math.round((score / mcqs.length) * 100);
+    const accuracy = Math.round((score / totalPossible) * 100);
     const completionTime = QUIZ_TIME - timeLeft;
     const qualified = score >= 15;
 
@@ -111,9 +126,9 @@ export default function QuizRound() {
     });
 
     if (qualified) {
-      toast.success(`You scored ${score}/${mcqs.length}! Qualified for Round 2.`);
+      toast.success(`You scored ${score}/${totalPossible}! Qualified for Round 2.`);
     } else {
-      toast.warning(`You scored ${score}/${mcqs.length}. Need 15+ to qualify.`);
+      toast.warning(`You scored ${score}/${totalPossible}. Need 15+ to qualify.`);
     }
   };
 
@@ -133,13 +148,13 @@ export default function QuizRound() {
                 </div>
                 <div>
                   <h1 className="text-2xl font-heading font-bold">MCQ Round — <span className="text-cyan">Access Required</span></h1>
-                  <p className="text-sm text-muted-foreground">Sign in to attempt the 20 MCQ questions and qualify for the coding round.</p>
+                  <p className="text-sm text-muted-foreground">Sign in to attempt the MCQ questions for your year and qualify for the coding round.</p>
                 </div>
               </div>
               <div className="grid sm:grid-cols-3 gap-3 mb-6">
                 <div className="p-3 rounded-md bg-surface border border-border/50">
                   <Target className="w-4 h-4 text-cyan mb-1" />
-                  <div className="font-mono font-bold text-xl">20</div>
+                  <div className="font-mono font-bold text-xl">{mcqs.length}</div>
                   <div className="text-xs text-muted-foreground">Questions</div>
                 </div>
                 <div className="p-3 rounded-md bg-surface border border-border/50">
@@ -224,7 +239,13 @@ export default function QuizRound() {
   }
 
   if (quizFinished) {
-    const score = mcqs.reduce((acc, q, i) => (answers[i] === q.answer ? acc + 1 : acc), 0);
+    let score = 0;
+    let totalPossible = 0;
+    mcqs.forEach((q, i) => {
+      const weight = (q as any).weight || 1;
+      totalPossible += weight;
+      if (answers[i] === q.answer) score += weight;
+    });
     const qualified = score >= 15;
 
     return (
@@ -246,7 +267,7 @@ export default function QuizRound() {
               {qualified ? "Qualified!" : "Keep Practicing"}
             </h1>
             <p className="text-lg font-mono mb-4">
-              Score: <span className="text-cyan">{score}</span> / {mcqs.length}
+              Score: <span className="text-cyan">{score}</span> / {totalPossible}
             </p>
             <p className="text-muted-foreground mb-6">
               {qualified
@@ -298,6 +319,11 @@ export default function QuizRound() {
               <span className="px-3 py-1 rounded-full bg-cyan/10 text-cyan text-xs font-mono border border-cyan/20">
                 {question?.topic}
               </span>
+              {(question as any)?.weight === 2 && (
+                <span className="px-3 py-1 rounded-full bg-amber/10 text-amber text-xs font-mono font-bold border border-amber/20">
+                  ★ 2 PTS
+                </span>
+              )}
             </div>
 
             {/* Options */}
@@ -342,13 +368,37 @@ export default function QuizRound() {
                   <ChevronRight className="w-4 h-4" />
                 </Button>
               ) : (
-                <Button
-                  onClick={handleFinish}
-                  className="gap-1 bg-success text-background hover:bg-success/80 transition-all duration-150 active:scale-[0.97]"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  Finish Quiz
-                </Button>
+                <AlertDialog open={showFinishConfirm} onOpenChange={setShowFinishConfirm}>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      className="gap-1 bg-success text-background hover:bg-success/80 transition-all duration-150 active:scale-[0.97]"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      Finish Quiz
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Finish MCQ Round?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        You have answered {Object.keys(answers).length} out of {mcqs.length} questions.
+                        Unanswered questions will be counted as incorrect.
+                        You cannot change your answers after submitting.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Go Back</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => {
+                          setShowFinishConfirm(false);
+                          handleFinish();
+                        }}
+                      >
+                        Yes, Submit Now
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               )}
             </div>
           </div>

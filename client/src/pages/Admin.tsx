@@ -167,7 +167,7 @@ function ParticipantsTab({ users }: { users: any[] }) {
                   <td className="px-5 py-3 text-sm font-medium">{user.name}</td>
                   <td className="px-5 py-3 text-sm text-muted-foreground">{user.email}</td>
                   <td className="px-5 py-3 text-sm font-mono">{user.year}</td>
-                  <td className="px-5 py-3 text-sm font-mono text-cyan">{user.quizScore}/20</td>
+                  <td className="px-5 py-3 text-sm font-mono text-cyan">{user.quizScore}/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === user.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</td>
                   <td className="px-5 py-3 text-sm font-mono">{user.accuracy}%</td>
                   <td className="px-5 py-3 text-sm font-mono">{user.solvedProblems}/6</td>
                   <td className="px-5 py-3">
@@ -208,6 +208,7 @@ function McqsTab() {
     optionC: "",
     optionD: "",
     answer: 0,
+    weight: 1,
   });
 
   const handleAdd = () => {
@@ -221,11 +222,12 @@ function McqsTab() {
       text: form.text,
       options: [form.optionA, form.optionB, form.optionC, form.optionD],
       answer: form.answer,
-    };
+      ...(form.weight === 2 ? { weight: 2 } : {}),
+    } as any;
     const updated = [...mcqs, newMcq];
     setMcqs(updated);
     saveMcqs(updated);
-    setForm({ year: "All", topic: "C", text: "", optionA: "", optionB: "", optionC: "", optionD: "", answer: 0 });
+    setForm({ year: "All", topic: "C", text: "", optionA: "", optionB: "", optionC: "", optionD: "", answer: 0, weight: 1 });
     setShowAddForm(false);
     toast.success("MCQ added successfully.");
   };
@@ -340,6 +342,16 @@ function McqsTab() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="space-y-2">
+              <Label>Weight</Label>
+              <Select value={String(form.weight)} onValueChange={(v) => setForm({ ...form, weight: Number(v) })}>
+                <SelectTrigger className="bg-surface border-border w-32"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1 pt</SelectItem>
+                  <SelectItem value="2">2 pts (Bonus)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <div className="flex gap-3 mt-4">
             <Button onClick={handleAdd} className="gap-1 bg-cyan text-background hover:bg-cyan-dim">
@@ -362,6 +374,9 @@ function McqsTab() {
                 <div className="flex items-center gap-2 mb-1">
                   <span className="px-2 py-0.5 rounded-full bg-cyan/10 text-cyan text-xs font-mono border border-cyan/20">{mcq.year}</span>
                   <span className="px-2 py-0.5 rounded-full bg-surface text-muted-foreground text-xs font-mono border border-border/50">{mcq.topic}</span>
+                  {(mcq as any).weight === 2 && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber/10 text-amber text-xs font-mono font-bold border border-amber/20">★ 2 pts</span>
+                  )}
                 </div>
                 <p className="text-sm mb-2">{mcq.text}</p>
                 <div className="grid grid-cols-2 gap-1">

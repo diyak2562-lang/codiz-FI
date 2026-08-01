@@ -56,6 +56,7 @@ export default function Rules() {
           </h2>
           <div className="grid gap-3">
             <RuleItem text="Round 2 consists of 6 coding problems: 2 Easy, 2 Medium, 2 Hard." />
+            <RuleItem text="Time limit: 60 minutes. The timer starts when you enter the coding round." />
             <RuleItem text="You can choose any language: C, C++, Python, or Java." />
             <RuleItem text="Use the built-in code editor to write, run, and submit your solutions." />
             <RuleItem text="Each problem has sample input and expected output for reference." />

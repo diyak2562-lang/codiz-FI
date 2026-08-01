@@ -121,7 +121,7 @@ export default function Home() {
                   </div>
                   <div>
                     <h3 className="font-heading font-bold text-base">Qualification Threshold</h3>
-                    <p className="text-sm text-muted-foreground">Score 15/20 to unlock the Coding Round</p>
+                    <p className="text-sm text-muted-foreground">Score 15+ in MCQ to unlock the Coding Round</p>
                   </div>
                 </div>
                 <div className="w-full h-2 bg-surface-elevated rounded-full overflow-hidden">
@@ -170,7 +170,7 @@ export default function Home() {
               <div className="space-y-2">
                 <RoundDetail label="Questions" value="20 MCQs" />
                 <RoundDetail label="Time Limit" value="10 Minutes" />
-                <RoundDetail label="Pass Score" value="15 / 20" />
+                <RoundDetail label="Pass Score" value="15+ to qualify" />
                 <RoundDetail
                   label="Topics"
                   value="Year-wise (C, Python, Java, MySQL, DSA)"
@@ -193,9 +193,9 @@ export default function Home() {
               </p>
               <div className="space-y-2">
                 <RoundDetail label="Problems" value="2 Easy + 2 Medium + 2 Hard" />
+                <RoundDetail label="Time Limit" value="60 Minutes" />
                 <RoundDetail label="Languages" value="C, C++, Python, Java" />
                 <RoundDetail label="Features" value="Run & Submit buttons" />
-                <RoundDetail label="Difficulty" value="Progressive challenge" />
               </div>
             </div>
           </div>

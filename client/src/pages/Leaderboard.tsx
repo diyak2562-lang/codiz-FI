@@ -2,7 +2,7 @@
  * Code Arena — Leaderboard
  * Arena Circuit Design: Table with ranking, scores, and status badges.
  */
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, getStoredMcqs } from "@/contexts/AuthContext";
 import { Trophy, Medal, Target, Code2, Clock } from "lucide-react";
 
 const leaderBg = "/manus-storage/leaderboard-bg_d0d82cfc.png";
@@ -117,7 +117,7 @@ export default function Leaderboard() {
                       </td>
                       <td className="px-5 py-4">
                         <span className="font-mono font-bold text-cyan">
-                          {user.quizScore}/20
+                          {user.quizScore}/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === user.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}
                         </span>
                       </td>
                       <td className="px-5 py-4">

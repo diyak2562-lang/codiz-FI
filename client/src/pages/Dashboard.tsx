@@ -2,7 +2,7 @@
  * Code Arena — Student Dashboard
  * Arena Circuit: Arena gate for signed-out users, HUD stats for logged-in users.
  */
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, getStoredMcqs } from "@/contexts/AuthContext";
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -159,7 +159,7 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="font-mono text-3xl font-bold">{currentUser.quizScore ?? 0}<span className="text-base text-muted-foreground">/20</span></div>
+              <div className="font-mono text-3xl font-bold">{currentUser.quizScore ?? 0}<span className="text-base text-muted-foreground">/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === currentUser.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</span></div>
             </CardContent>
           </Card>
 
@@ -211,7 +211,7 @@ export default function Dashboard() {
                     <h3 className="font-heading font-bold text-lg group-hover:text-cyan transition-colors">MCQ Round</h3>
                     <p className="text-sm text-muted-foreground mt-1">20 questions &middot; 10 minutes</p>
                     {currentUser.quizScore !== undefined && currentUser.quizScore > 0 && (
-                      <p className="text-xs text-cyan font-mono mt-2">Current score: {currentUser.quizScore}/20</p>
+                      <p className="text-xs text-cyan font-mono mt-2">Current score: {currentUser.quizScore}/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === currentUser.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</p>
                     )}
                   </div>
                   <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-cyan group-hover:translate-x-1 transition-all" />
@@ -229,7 +229,7 @@ export default function Dashboard() {
                       <h3 className="font-heading font-bold text-lg">Coding Round</h3>
                       {!qualified && <Lock className="w-4 h-4 text-amber" />}
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">6 problems &middot; 30 minutes &middot; Any language</p>
+                    <p className="text-sm text-muted-foreground mt-1">6 problems &middot; 60 minutes &middot; Any language</p>
                     {!qualified && (
                       <p className="text-xs text-amber mt-2 font-mono">Score 15+ in MCQ to unlock</p>
                     )}
@@ -265,7 +265,7 @@ export default function Dashboard() {
                 <div className="flex-1">
                   <span className="text-sm font-medium">Round 1: MCQ Sprint</span>
                   <span className="text-xs text-muted-foreground ml-2">
-                    {currentUser.quizScore !== undefined ? `— Scored ${currentUser.quizScore}/20` : "— Not attempted"}
+                    {currentUser.quizScore !== undefined ? `— Scored ${currentUser.quizScore}/${(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === currentUser.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}` : "— Not attempted"}
                   </span>
                 </div>
                 <Badge variant="outline" className={`font-mono text-xs ${currentUser.quizScore !== undefined ? (qualified ? "border-success/30 text-success" : "border-amber/30 text-amber") : "border-muted/30 text-muted-foreground"}`}>

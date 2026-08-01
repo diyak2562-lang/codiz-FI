@@ -1,0 +1,28 @@
+# Project TODO
+
+- [x] Basic homepage layout with arena theme
+- [x] Navigation menu with all sections
+- [x] User registration system
+- [x] Hidden admin panel (username/password protected)
+- [x] MCQ Round with 20 questions per year (1st: C/Python, 2nd: MySQL/Python/DSA, 3rd: Java/Python/MySQL)
+- [x] MCQ timer (10 minutes)
+- [x] Weighted MCQ questions (some worth 2 points)
+- [x] Coding Round with 6 problems (2 Easy, 2 Medium, 2 Hard)
+- [x] Coding round timer (60 minutes)
+- [x] Language dropdown selector (C, C++, Python, Java)
+- [x] Monaco code editor with syntax highlighting
+- [x] Run button to execute code
+- [x] Submit button per problem
+- [x] Complete & Submit Round button with confirmation dialog
+- [x] Real code execution via Piston API (backend proxy)
+- [x] Output window showing execution results
+- [x] Leaderboard with rankings
+- [x] Dashboard with progress tracking
+- [x] Dark mode toggle
+- [x] Arena-themed lock gates for non-signed-in users
+- [x] Rules page
+- [x] MCQ confirmation dialog for early submission
+- [x] Upgrade to full-stack (web-db-user) for backend API support
+- [x] Piston API backend proxy for real code execution (C, C++, Python, Java)
+- [x] Real output generation from compiled code
+- [x] Proper error handling for compilation and runtime errors

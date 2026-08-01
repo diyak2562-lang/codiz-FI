@@ -3,6 +3,7 @@
  * Arena Circuit Design: Split-column hero, angular clip-path dividers,
  * electric cyan accents, Space Grotesk headings.
  */
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +23,13 @@ const heroBg = "/manus-storage/hero-bg_396cb689.png";
 const arenaLogo = "/manus-storage/arena-logo_0d527f5c.png";
 
 export default function Home() {
+  // The useAuth hook provides authentication state.
+  // To implement login/logout, call logout(), or start login from an event
+  // handler: onClick={() => startLogin()} (imported from "@/const"). Never call
+  // startLogin() during render (no href={startLogin()}) — it mints a one-time
+  // nonce cookie and must run only at the moment of navigation.
+  let { user, loading, error, isAuthenticated, logout } = useAuth();
+
   return (
     <div className="flex-1">
       {/* Hero Section */}

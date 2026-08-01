@@ -14,8 +14,8 @@ import Leaderboard from "./pages/Leaderboard";
 import Admin from "./pages/Admin";
 import { AuthProvider } from "./contexts/AuthContext";
 import Header from "./components/Header";
-
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <div className="min-h-screen flex flex-col">
       <Header />

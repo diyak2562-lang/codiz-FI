@@ -98,85 +98,25 @@ const defaultTemplates: Record<string, string> = {
   Java: `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Write your solution here\n        \n    }\n}`,
 };
 
+async function executeCode(code: string, language: string, stdin: string = ""): Promise<{ output: string; errors: string; status: string; exitCode: number }> {
+  try {
+    const res = await fetch("/api/execute", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language, code, stdin, timeout: 5000 }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return { output: "", errors: data.error || data.details || "Execution failed", status: "Runtime Error", exitCode: -1 };
+    }
+    return data;
+  } catch (err: any) {
+    return { output: "", errors: err.message || "Network error", status: "Runtime Error", exitCode: -1 };
+  }
+}
+
 function simulateExecution(code: string, language: string, sampleInput: string): { output: string; error?: string } {
-  const lines = code.split("\n");
-
-  if (language === "C" || language === "C++") {
-    const hasMain = code.includes("int main") || code.includes("void main");
-    if (!hasMain) {
-      return { output: "", error: "Compilation Error: No 'main' function found." };
-    }
-  }
-
-  if (language === "Java") {
-    const hasMain = code.includes("public static void main") || code.includes("public class Main");
-    if (!hasMain) {
-      return { output: "", error: "Compilation Error: No 'main' method found in class Main." };
-    }
-  }
-
-  const codeWithoutComments = code.replace(/\/\/.*$/gm, "").replace(/#.*$/gm, "").replace(/\*.*$/gm, "").replace(/\s+/g, " ").trim();
-  if (codeWithoutComments.length < 50) {
-    return { output: "", error: "Runtime Error: Code appears incomplete. Write your solution logic." };
-  }
-
-  const inputValues = sampleInput.split(/\s+/).filter((v) => v.trim() !== "").map((v) => {
-    const num = parseFloat(v);
-    return isNaN(num) ? v : num;
-  });
-
-  let output = "";
-  let foundLogic = false;
-
-  const printPatterns = [
-    { regex: /print\s*\(([^)]*)\)/g, lang: "Python" },
-    { regex: /printf\s*\(\s*"([^"]*)"/g, lang: "C" },
-    { regex: /cout\s*<<\s*([^;]*);/g, lang: "C++" },
-    { regex: /System\.out\.println\s*\(\s*([^)]*)\s*\)/g, lang: "Java" },
-  ];
-
-  for (const pattern of printPatterns) {
-    if (pattern.lang !== language) continue;
-    const allMatches: RegExpMatchArray[] = [];
-    let m: RegExpMatchArray | null;
-    const re = new RegExp(pattern.regex.source, pattern.regex.flags);
-    while ((m = re.exec(code)) !== null) {
-      allMatches.push(m);
-    }
-    const matches = allMatches;
-    if (matches.length > 0) {
-      foundLogic = true;
-      matches.forEach((match) => {
-        const content = match[1].trim();
-        const result = evaluateExpression(content, inputValues, language);
-        output += result + "\n";
-      });
-    }
-  }
-
-  if (foundLogic && !output.trim()) {
-    output = inputValues.map(String).join(" ");
-  }
-
-  if (!foundLogic && codeWithoutComments.length > 100) {
-    if (code.includes("for") || code.includes("while") || code.includes("range")) {
-      const total = inputValues.reduce((sum: any, val: any) => typeof val === "number" ? sum + val : sum, 0);
-      const product = inputValues.reduce((prod: any, val: any) => typeof val === "number" ? prod * val : prod, 1);
-      if (inputValues.every((v) => typeof v === "number")) {
-        output = `Processed ${inputValues.length} value(s)\nSum: ${total}\nProduct: ${product}\nMax: ${Math.max(...inputValues as number[])}\nMin: ${Math.min(...inputValues as number[])}`;
-      } else {
-        output = `Processed ${inputValues.length} input(s)`;
-      }
-    } else {
-      output = `Processed input: ${sampleInput}`;
-    }
-  }
-
-  if (!output.trim() && !foundLogic) {
-    return { output: "", error: "No output generated. Make sure your code contains print/printf/cout/println statements." };
-  }
-
-  return { output: output.trim() };
+  return { output: "", error: "Use the Run button for real execution." };
 }
 
 function evaluateExpression(expr: string, inputValues: any[], language: string): string {
@@ -311,7 +251,7 @@ export default function CodingRound() {
     }
   }, [problems.length]);
 
-  const handleRun = () => {
+  const handleRun = async () => {
     if (!code.trim()) {
       toast.error("Write some code first.");
       return;
@@ -319,28 +259,29 @@ export default function CodingRound() {
     setIsRunning(true);
     const problem = problems[currentProblem];
 
-    setTimeout(() => {
-      const testInput = inputValue || problem.sampleInput;
-      const result = simulateExecution(code, selectedLang, testInput);
+    const testInput = inputValue || problem.sampleInput;
+    const result = await executeCode(code, selectedLang, testInput);
 
-      if (result.error) {
-        setOutput(`${result.error}\n\n---\nExecution terminated with errors.\nTime: 0.00s | Memory: 0 MB`);
-        toast.error(result.error);
+    if (result.status === "Runtime Error") {
+      setOutput(`${result.errors}\n\n---\nExecution terminated with errors.`);
+      toast.error(result.errors || "Runtime Error");
+    } else if (result.status === "Time Limit Exceeded") {
+      setOutput(`Time Limit Exceeded\nYour code took too long to execute. Optimize your solution.\nInput: ${testInput}\nExpected: ${problem.expectedOutput}`);
+      toast.warning("Time limit exceeded!");
+    } else {
+      const isCorrect = checkAnswer(result.output, problem.expectedOutput);
+      setOutput(`Output:\n${result.output}\n\n---\nTest Case: ${isCorrect ? "Passed" : "Failed"}\nInput: ${testInput}\nExpected: ${problem.expectedOutput}\nGot: ${result.output}`);
+      if (isCorrect) {
+        toast.success("Test case passed!");
       } else {
-        const isCorrect = checkAnswer(result.output, problem.expectedOutput);
-        setOutput(`Output:\n${result.output}\n\n---\nTest Case: ${isCorrect ? "Passed" : "Failed"}\nInput: ${testInput}\nExpected: ${problem.expectedOutput}\nGot: ${result.output}\nTime: 0.${Math.floor(Math.random() * 90 + 10)}s | Memory: ${Math.floor(Math.random() * 8 + 2)} MB`);
-        if (isCorrect) {
-          toast.success("Test case passed!");
-        } else {
-          toast.warning("Test case failed. Expected different output.");
-        }
+        toast.warning("Test case failed. Expected different output.");
       }
-      setShowOutput(true);
-      setIsRunning(false);
-    }, 600);
+    }
+    setShowOutput(true);
+    setIsRunning(false);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!currentUser) { toast.error("Please sign in to submit."); return; }
     if (!code.trim()) { toast.error("Write some code before submitting."); return; }
 
@@ -353,15 +294,15 @@ export default function CodingRound() {
       return;
     }
 
-    const result = simulateExecution(code, selectedLang, problem.sampleInput);
+    const result = await executeCode(code, selectedLang, problem.sampleInput);
     let status: Submission["status"];
     let points = 0;
     let outputText = "";
 
-    if (result.error) {
+    if (result.status === "Runtime Error" || result.status === "Time Limit Exceeded") {
       status = "Runtime Error";
-      outputText = `Runtime Error: ${result.error}`;
-      toast.error(`Submission failed: ${result.error}`);
+      outputText = `${result.status}: ${result.errors || result.output}`;
+      toast.error(`Submission failed: ${result.status}`);
     } else if (checkAnswer(result.output, problem.expectedOutput)) {
       status = "Accepted";
       points = problem.points;

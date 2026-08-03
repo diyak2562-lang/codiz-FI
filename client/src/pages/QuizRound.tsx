@@ -1,6 +1,6 @@
 /*
- * Code Arena — Quiz Round (MCQ)
- * Arena Circuit Design: Split layout with question panel and timer sidebar.
+ * Codiz — Quiz Round (MCQ)
+ * Codiz Design: Split layout with question panel and timer sidebar.
  * 20 MCQ questions, 10-minute timer, year-wise filtering.
  */
 import { useState, useEffect, useCallback, useRef } from "react";

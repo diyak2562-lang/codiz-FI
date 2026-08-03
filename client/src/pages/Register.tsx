@@ -1,6 +1,6 @@
 /*
- * Code Arena — Register / Login Page
- * Arena Circuit Design: Split layout with auth forms and info panel.
+ * Codiz — Register / Login Page
+ * Codiz Design: Split layout with auth forms and info panel.
  */
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -80,7 +80,7 @@ export default function Register() {
       <div className="container max-w-5xl">
         <div className="mb-10">
           <h1 className="text-3xl lg:text-4xl font-heading font-bold mb-3">
-            Enter the <span className="text-cyan">Arena</span>
+            Enter the <span className="text-cyan">Codiz</span>
           </h1>
           <p className="text-muted-foreground">
             Register to compete or sign in to continue. Admin access is restricted.

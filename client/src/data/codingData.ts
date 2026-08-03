@@ -1,5 +1,5 @@
 /**
- * Code Arena — Coding Problems Bank
+ * Codiz — Coding Problems Bank
  * 6 problems: 2 Easy, 2 Medium, 2 Hard
  * Each with title, description, sample input, expected output, and points
  */

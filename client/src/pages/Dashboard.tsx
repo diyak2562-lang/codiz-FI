@@ -1,6 +1,6 @@
 /*
- * Code Arena — Student Dashboard
- * Arena Circuit: Arena gate for signed-out users, HUD stats for logged-in users.
+ * Codiz — Student Dashboard
+ * Codiz Design: Arena gate for signed-out users, HUD stats for logged-in users.
  */
 import { useAuth, getStoredMcqs } from "@/contexts/AuthContext";
 import { Link } from "wouter";
@@ -27,7 +27,7 @@ export default function Dashboard() {
     return (
       <div className="flex-1 py-12">
         <div className="container max-w-4xl">
-          {/* Arena Gate — Signed Out */}
+          {/* Codiz Gate — Signed Out */}
           <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
             <div className="absolute inset-0 opacity-5" style={{
               backgroundImage: "linear-gradient(rgba(34,211,238,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.3) 1px, transparent 1px)",
@@ -39,7 +39,7 @@ export default function Dashboard() {
                   <Lock className="w-6 h-6 text-cyan" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-heading font-bold">Welcome to the <span className="text-cyan">Arena</span></h1>
+                  <h1 className="text-2xl font-heading font-bold">Welcome to <span className="text-cyan">Codiz</span></h1>
                   <p className="text-sm text-muted-foreground">Sign in or register to view your dashboard, track progress, and start competing.</p>
                 </div>
               </div>
@@ -73,14 +73,14 @@ export default function Dashboard() {
                     <div className="w-2 h-2 rounded-full bg-muted-foreground" />
                     <span className="text-xs font-mono text-muted-foreground">ROUND 2 STATUS</span>
                   </div>
-                  <div className="text-sm font-heading font-bold">Coding Arena — 6 Problems</div>
+                  <div className="text-sm font-heading font-bold">Codiz Arena — 6 Problems</div>
                   <div className="text-xs text-muted-foreground mt-1">Easy &middot; Medium &middot; Hard &middot; Any language</div>
                 </div>
               </div>
 
               <Link href="/register">
                 <button className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97] inline-flex items-center px-6 py-2.5 text-sm font-medium" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
-                  Enter the Arena
+                  Enter Codiz
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </Link>
@@ -138,7 +138,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-heading font-bold">
-              Your <span className="text-cyan">Arena</span> Dashboard
+              Your <span className="text-cyan">Codiz</span> Dashboard
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
               {currentUser.name} &middot; {currentUser.year} Year &middot; {currentUser.email}
@@ -275,7 +275,7 @@ export default function Dashboard() {
               <div className="flex items-center gap-4">
                 <div className={`w-3 h-3 rounded-full ${currentUser.solvedProblems !== undefined && currentUser.solvedProblems > 0 ? "bg-success" : qualified ? "bg-amber" : "bg-muted"}`} />
                 <div className="flex-1">
-                  <span className="text-sm font-medium">Round 2: Coding Arena</span>
+                  <span className="text-sm font-medium">Round 2: Codiz Arena</span>
                   <span className="text-xs text-muted-foreground ml-2">
                     {currentUser.solvedProblems !== undefined && currentUser.solvedProblems > 0 ? `— ${currentUser.solvedProblems} problems solved` : qualified ? "— Available" : "— Locked"}
                   </span>

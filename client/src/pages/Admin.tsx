@@ -1,6 +1,6 @@
 /*
- * Code Arena — Admin Panel
- * Arena Circuit Design: Only visible to admin users.
+ * Codiz — Admin Panel
+ * Codiz Design: Only visible to admin users.
  * Manage MCQs, coding problems, and view participant data.
  */
 import { useState } from "react";
@@ -593,7 +593,7 @@ function SettingsTab() {
             <div className="flex items-center justify-between p-3 rounded-md bg-surface border border-border/30">
               <div>
                 <div className="text-sm font-medium">Username</div>
-                <div className="font-mono text-sm">codearena_admin</div>
+                <div className="font-mono text-sm">codiz_admin</div>
               </div>
             </div>
             <div className="flex items-center justify-between p-3 rounded-md bg-surface border border-border/30">

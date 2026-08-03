@@ -1,6 +1,6 @@
 /*
- * Code Arena — Leaderboard
- * Arena Circuit Design: Table with ranking, scores, and status badges.
+ * Codiz — Leaderboard
+ * Codiz Design: Table with ranking, scores, and status badges.
  */
 import { useAuth, getStoredMcqs } from "@/contexts/AuthContext";
 import { Trophy, Medal, Target, Code2, Clock } from "lucide-react";

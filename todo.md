@@ -26,3 +26,4 @@
 - [x] Piston API backend proxy for real code execution (C, C++, Python, Java)
 - [x] Real output generation from compiled code
 - [x] Proper error handling for compilation and runtime errors
+- [x] Rename from Code Arena to Codiz across all pages

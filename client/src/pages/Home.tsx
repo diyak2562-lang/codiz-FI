@@ -1,6 +1,6 @@
 /*
- * Code Arena — Home Page
- * Arena Circuit Design: Split-column hero, angular clip-path dividers,
+ * Codiz — Home Page
+ * Codiz Design: Split-column hero, angular clip-path dividers,
  * electric cyan accents, Space Grotesk headings.
  */
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -65,7 +65,7 @@ export default function Home() {
               </h1>
 
               <p className="text-lg text-muted-foreground max-w-lg leading-relaxed">
-                Code Arena is your college's ultimate coding battleground. Two rounds.
+                Codiz is your college's ultimate coding battleground. Two rounds.
                 Twenty MCQs. Six coding challenges. One leaderboard. Prove you belong
                 at the top.
               </p>
@@ -76,7 +76,7 @@ export default function Home() {
                     size="lg"
                     className="gap-2 bg-cyan text-background hover:bg-cyan-dim text-base font-semibold px-8 transition-all duration-150 active:scale-[0.97]"
                   >
-                    Enter the Arena
+                    Enter Codiz
                     <ArrowRight className="w-5 h-5" />
                   </Button>
                 </Link>
@@ -194,7 +194,7 @@ export default function Home() {
               <div className="w-14 h-14 rounded-lg bg-amber/15 flex items-center justify-center mb-5">
                 <Code2 className="w-7 h-7 text-amber" />
               </div>
-              <h3 className="font-heading font-bold text-xl mb-3">Coding Arena</h3>
+              <h3 className="font-heading font-bold text-xl mb-3">Codiz Arena</h3>
               <p className="text-muted-foreground mb-6 leading-relaxed">
                 Six coding challenges with a live editor. Write, run, and submit
                 your solutions in C, C++, Python, or Java.
@@ -273,7 +273,7 @@ export default function Home() {
             Ready to Prove Your <span className="text-cyan">Skills</span>?
           </h2>
           <p className="text-muted-foreground max-w-lg mx-auto mb-8">
-            Register now and step into the Code Arena. The leaderboard awaits.
+            Register now and step into the Codiz. The leaderboard awaits.
           </p>
           <Link href="/register">
             <Button

@@ -1,6 +1,6 @@
 /*
- * Code Arena — Rules Page
- * Arena Circuit Design: Structured cards with angular accents.
+ * Codiz — Rules Page
+ * Codiz Design: Structured cards with angular accents.
  */
 import { BookOpen, Timer, Code2, Trophy, AlertTriangle, CheckCircle2, Users, Shield } from "lucide-react";
 
@@ -13,7 +13,7 @@ export default function Rules() {
             Competition <span className="text-cyan">Rules</span>
           </h1>
           <p className="text-muted-foreground">
-            Read carefully before entering the arena. Fair play ensures a fair fight.
+            Read carefully before entering Codiz. Fair play ensures a fair fight.
           </p>
         </div>
 
@@ -52,7 +52,7 @@ export default function Rules() {
         <div className="mb-10">
           <h2 className="font-heading font-bold text-xl mb-5 flex items-center gap-2">
             <Code2 className="w-5 h-5 text-amber" />
-            Round 2: Coding Arena
+            Round 2: Codiz Arena
           </h2>
           <div className="grid gap-3">
             <RuleItem text="Round 2 consists of 6 coding problems: 2 Easy, 2 Medium, 2 Hard." />

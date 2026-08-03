@@ -1,5 +1,5 @@
 /*
- * Code Arena Header — Arena Circuit Design
+ * Codiz Header — Arena Circuit Design
  * Sticky navigation with angular CA monogram, HUD-style nav, admin hidden for non-admins.
  */
 import { Link, useLocation } from "wouter";
@@ -46,7 +46,7 @@ export default function Header() {
             <Zap className="w-5 h-5 text-cyan relative z-10" />
           </div>
           <span className="font-heading font-extrabold text-lg tracking-tight">
-            CODE<span className="text-cyan">ARENA</span>
+            COD<span className="text-cyan">IZ</span>
           </span>
         </Link>
 
@@ -109,7 +109,7 @@ export default function Header() {
           ) : (
             <Link href="/register">
               <Button size="sm" className="gap-1.5 bg-cyan text-background hover:bg-cyan-dim transition-colors duration-150" style={{ clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)" }}>
-                Enter Arena
+                Enter Codiz
               </Button>
             </Link>
           )}

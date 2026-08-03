@@ -1,5 +1,5 @@
 /**
- * Code Arena MCQ Question Bank
+ * Codiz MCQ Question Bank
  * 20 questions per year, jumbled topics, some weighted (worth 2 points)
  * 1st Year: C, Python
  * 2nd Year: MySQL, Python, DSA

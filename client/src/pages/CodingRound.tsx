@@ -1,6 +1,6 @@
 /*
- * Code Arena — Coding Round (Enhanced)
- * Arena Circuit Design: Full-width editor with problem panel, language selector,
+ * Codiz — Coding Round (Enhanced)
+ * Codiz Design: Full-width editor with problem panel, language selector,
  * output console, Run/Submit per-problem, and Final Submit to complete the round.
  * Locked/unauthorized states render as arena gates with HUD data.
  */
@@ -330,7 +330,7 @@ export default function CodingRound() {
     toast.success(`Round completed! ${acceptedCount} problems accepted, ${totalPoints} total points.`);
   };
 
-  // Not logged in — Arena Gate
+  // Not logged in — Codiz Gate
   if (!currentUser) {
     return (
       <div className="flex-1 py-12">
@@ -509,7 +509,7 @@ export default function CodingRound() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div>
-                <h1 className="text-2xl font-heading font-bold">Round 2: <span className="text-amber">Coding Arena</span></h1>
+                <h1 className="text-2xl font-heading font-bold">Round 2: <span className="text-amber">Codiz Arena</span></h1>
                 <p className="text-muted-foreground text-sm">{problems.length} problems &middot; Choose your language &middot; Write, run, and submit</p>
               </div>
               <div className={`flex items-center gap-2 px-4 py-2 rounded-lg border font-mono ${

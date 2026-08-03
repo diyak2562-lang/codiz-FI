@@ -31,7 +31,7 @@ interface AuthContextType extends AuthState {
   updateScore: (updates: Partial<User>) => void;
 }
 
-const ADMIN_USERNAME = "codearena_admin";
+const ADMIN_USERNAME = "codiz_admin";
 const ADMIN_PASSWORD = "Arena2026!";
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -115,16 +115,16 @@ const defaultProblems = defaultCodingProblems;
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [users, setUsers] = useState<User[]>(() => {
-    const stored = loadStored<User[]>("codeArena_users", []);
+    const stored = loadStored<User[]>("codiz_users", []);
     if (stored.length === 0) {
-      saveStored("codeArena_users", defaultUsers);
+      saveStored("codiz_users", defaultUsers);
       return defaultUsers;
     }
     return stored;
   });
 
-  const [mcqs, setMcqs] = useState(() => loadStored("codeArena_mcqs", defaultMcqs));
-  const [problems, setProblems] = useState(() => loadStored("codeArena_problems", defaultProblems));
+  const [mcqs, setMcqs] = useState(() => loadStored("codiz_mcqs", defaultMcqs));
+  const [problems, setProblems] = useState(() => loadStored("codiz_problems", defaultProblems));
 
   const register = useCallback(
     (name: string, email: string, password: string, year: "1st" | "2nd" | "3rd") => {
@@ -148,10 +148,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
       const updatedUsers = [...users, newUser];
       setUsers(updatedUsers);
-      saveStored("codeArena_users", updatedUsers);
+      saveStored("codiz_users", updatedUsers);
       setCurrentUser(newUser);
-      saveStored("codeArena_currentUser", newUser);
-      return { success: true, message: "Registration successful! Welcome to Code Arena." };
+      saveStored("codiz_currentUser", newUser);
+      return { success: true, message: "Registration successful! Welcome to Codiz." };
     },
     [users]
   );
@@ -168,7 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, message: "Please use the admin login section." };
       }
       setCurrentUser(user);
-      saveStored("codeArena_currentUser", user);
+      saveStored("codiz_currentUser", user);
       return { success: true, message: `Welcome back, ${user.name}!` };
     },
     [users]
@@ -180,7 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const adminUser: User = {
           id: "admin_001",
           name: "Admin",
-          email: "admin@codearena",
+          email: "admin@codiz",
           year: "1st",
           password: "",
           quizScore: 0,
@@ -192,7 +192,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           registeredAt: 0,
         };
         setCurrentUser(adminUser);
-        saveStored("codeArena_currentUser", adminUser);
+        saveStored("codiz_currentUser", adminUser);
         return { success: true, message: "Admin access granted." };
       }
       return { success: false, message: "Invalid admin credentials." };
@@ -202,7 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     setCurrentUser(null);
-    localStorage.removeItem("codeArena_currentUser");
+    localStorage.removeItem("codiz_currentUser");
   }, []);
 
   const updateScore = useCallback(
@@ -210,10 +210,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!currentUser) return;
       const updated = { ...currentUser, ...updates };
       setCurrentUser(updated);
-      saveStored("codeArena_currentUser", updated);
+      saveStored("codiz_currentUser", updated);
       const updatedUsers = users.map((u) => (u.id === updated.id ? updated : u));
       setUsers(updatedUsers);
-      saveStored("codeArena_users", updatedUsers);
+      saveStored("codiz_users", updatedUsers);
     },
     [currentUser, users]
   );
@@ -242,7 +242,7 @@ export function useAuth() {
   return ctx;
 }
 
-export const getStoredMcqs = () => loadStored("codeArena_mcqs", defaultMcqs);
-export const getStoredProblems = () => loadStored("codeArena_problems", defaultProblems);
-export const saveMcqs = (data: unknown[]) => saveStored("codeArena_mcqs", data);
-export const saveProblems = (data: unknown[]) => saveStored("codeArena_problems", data);
+export const getStoredMcqs = () => loadStored("codiz_mcqs", defaultMcqs);
+export const getStoredProblems = () => loadStored("codiz_problems", defaultProblems);
+export const saveMcqs = (data: unknown[]) => saveStored("codiz_mcqs", data);
+export const saveProblems = (data: unknown[]) => saveStored("codiz_problems", data);

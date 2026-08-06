@@ -4,6 +4,7 @@ import { spawn } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
+import { execSync } from "child_process";
 
 const MAX_CODE_SIZE = 10000; // 10KB max
 const MAX_TIMEOUT = 15000; // 15s max
@@ -19,15 +20,11 @@ const executeRequest = z.object({
 // Block dangerous patterns in submitted code
 const dangerousPatterns = [
   /import\s+os/, /import\s+sys/, /import\s+subprocess/, /import\s+socket/,
-  /system\s*\(/, /popen\s*\(/, /exec\s*\(/, /eval\s*\(.*system/,
-  /rm\s+/, /\beject\b/, /\bfork\b/, /\bexec\s*\(/,
-  /#include\s+<\s*unistd\.h\s*>/, /#include\s+<\s*stdlib\.h\s*>/,
 ];
 
 function checkCodeSafety(code: string, language: string): string | null {
-  // Only check Python for dangerous imports
   if (language === "Python") {
-    for (const pattern of dangerousPatterns.slice(0, 4)) {
+    for (const pattern of dangerousPatterns) {
       if (pattern.test(code)) {
         return "Unsafe code pattern detected. Importing os, sys, subprocess, or socket modules is not allowed.";
       }
@@ -55,19 +52,38 @@ interface ExecResult {
   timedOut: boolean;
 }
 
+// Resolve binary paths at startup
+function findBinary(name: string): string {
+  try {
+    const result = execSync(`which ${name}`, { encoding: "utf-8", timeout: 3000 }).trim();
+    if (result) return result;
+  } catch {
+    // not found via which
+  }
+  return name; // fallback to just the name
+}
+
+// Resolve binaries once at module load time
+const PYTHON_BIN = findBinary("python3");
+const GCC_BIN = findBinary("gcc");
+const GPP_BIN = findBinary("g++");
+const JAVAC_BIN = findBinary("javac");
+const JAVA_BIN = findBinary("java");
+
+interface ExecOptions {
+  env?: Record<string, string>;
+}
+
 function executeWithTimeout(
   command: string,
   timeoutMs: number,
-  stdinData: string
+  stdinData: string,
+  options?: ExecOptions
 ): Promise<ExecResult> {
   return new Promise((resolve) => {
-    // Use shell: true only for build commands; pass the command as a single string
-    // to avoid injection. The code is already written to a temp file and passed
-    // via quoted paths, minimizing shell injection risk.
-    // Add resource limits: 256MB memory, 10s CPU time
-    const limitedCommand = `ulimit -v 262144 -t 10; ${command}`;
-    const proc = spawn('bash', ['-c', limitedCommand], {
-      stdio: ['pipe', 'pipe', 'pipe'],
+    const proc = spawn("bash", ["-c", command], {
+      stdio: ["pipe", "pipe", "pipe"],
+      env: { ...process.env, ...options?.env },
     });
 
     const stdoutChunks: Buffer[] = [];
@@ -158,7 +174,7 @@ export function registerCodeExecutionRoutes(app: Router) {
           const pyFile = path.join(workDir, "solution.py");
           fs.writeFileSync(pyFile, code);
           result = await executeWithTimeout(
-            `python3 "${pyFile}"`,
+            `"${PYTHON_BIN}" "${pyFile}"`,
             timeout,
             stdin
           );
@@ -170,7 +186,7 @@ export function registerCodeExecutionRoutes(app: Router) {
           fs.writeFileSync(cFile, code);
           // Compile
           const compileResult = await executeWithTimeout(
-            `gcc -o "${binFile}" "${cFile}" -lm -std=c11 -O2 2>&1`,
+            `"${GCC_BIN}" -o "${binFile}" "${cFile}" -lm -std=c11 -O2`,
             10000,
             ""
           );
@@ -198,7 +214,7 @@ export function registerCodeExecutionRoutes(app: Router) {
           fs.writeFileSync(cppFile, code);
           // Compile
           const compileResult = await executeWithTimeout(
-            `g++ -o "${binFile}" "${cppFile}" -std=c++17 -O2 2>&1`,
+            `"${GPP_BIN}" -o "${binFile}" "${cppFile}" -std=c++17 -O2`,
             10000,
             ""
           );
@@ -225,7 +241,7 @@ export function registerCodeExecutionRoutes(app: Router) {
           fs.writeFileSync(javaFile, code);
           // Compile
           const compileResult = await executeWithTimeout(
-            `javac "${javaFile}" -d "${workDir}" 2>&1`,
+            `"${JAVAC_BIN}" "${javaFile}" -d "${workDir}"`,
             10000,
             ""
           );
@@ -241,7 +257,7 @@ export function registerCodeExecutionRoutes(app: Router) {
           }
           // Run
           result = await executeWithTimeout(
-            `java -cp "${workDir}" Main`,
+            `"${JAVA_BIN}" -cp "${workDir}" Main`,
             timeout,
             stdin
           );

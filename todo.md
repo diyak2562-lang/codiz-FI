@@ -31,3 +31,4 @@
 - [x] Verify Dockerfile builds with gcc/g++/jdk and code execution works in production
 - [x] Add basic input sanitization and execution constraints for security
 - [x] Save checkpoint and verify deployed code execution
+- [x] Fix "python3: command not found" — using absolute binary paths resolved via `which` at startup

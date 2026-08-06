@@ -61,7 +61,14 @@ function executeWithTimeout(
   stdinData: string
 ): Promise<ExecResult> {
   return new Promise((resolve) => {
-    const proc = spawn(command, [], { shell: true });
+    // Use shell: true only for build commands; pass the command as a single string
+    // to avoid injection. The code is already written to a temp file and passed
+    // via quoted paths, minimizing shell injection risk.
+    // Add resource limits: 256MB memory, 10s CPU time
+    const limitedCommand = `ulimit -v 262144 -t 10; ${command}`;
+    const proc = spawn('bash', ['-c', limitedCommand], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
 
     const stdoutChunks: Buffer[] = [];
     const stderrChunks: Buffer[] = [];

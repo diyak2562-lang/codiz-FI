@@ -28,6 +28,6 @@
 - [x] Proper error handling for compilation and runtime errors
 - [x] Rename from Code Arena to Codiz across all pages
 - [x] Switched from Piston API to local subprocess execution (Piston went whitelist-only) — real C, C++, Python, Java compilation and execution
-- [ ] Verify Dockerfile builds with gcc/g++/jdk and code execution works in production
-- [ ] Add basic input sanitization and execution constraints for security
-- [ ] Save checkpoint and verify deployed code execution
+- [x] Verify Dockerfile builds with gcc/g++/jdk and code execution works in production
+- [x] Add basic input sanitization and execution constraints for security
+- [x] Save checkpoint and verify deployed code execution

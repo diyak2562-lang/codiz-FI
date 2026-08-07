@@ -4,7 +4,6 @@ import { spawn } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
-import { execSync } from "child_process";
 
 const MAX_CODE_SIZE = 10000; // 10KB max
 const MAX_TIMEOUT = 15000; // 15s max
@@ -52,23 +51,12 @@ interface ExecResult {
   timedOut: boolean;
 }
 
-// Resolve binary paths at startup
-function findBinary(name: string): string {
-  try {
-    const result = execSync(`which ${name}`, { encoding: "utf-8", timeout: 3000 }).trim();
-    if (result) return result;
-  } catch {
-    // not found via which
-  }
-  return name; // fallback to just the name
-}
-
-// Resolve binaries once at module load time
-const PYTHON_BIN = findBinary("python3");
-const GCC_BIN = findBinary("gcc");
-const GPP_BIN = findBinary("g++");
-const JAVAC_BIN = findBinary("javac");
-const JAVA_BIN = findBinary("java");
+// Use standard paths for Linux environments
+const PYTHON_BIN = "/usr/bin/python3";
+const GCC_BIN = "/usr/bin/gcc";
+const GPP_BIN = "/usr/bin/g++";
+const JAVAC_BIN = "/usr/bin/javac";
+const JAVA_BIN = "/usr/bin/java";
 
 interface ExecOptions {
   env?: Record<string, string>;
@@ -81,6 +69,7 @@ function executeWithTimeout(
   options?: ExecOptions
 ): Promise<ExecResult> {
   return new Promise((resolve) => {
+    // We use bash to handle redirects and basic piping
     const proc = spawn("bash", ["-c", command], {
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, ...options?.env },

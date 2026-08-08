@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { spawn } from "child_process";
+import { spawn, execSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
@@ -58,6 +58,9 @@ const GPP_BIN = "/usr/bin/g++";
 const JAVAC_BIN = "/usr/bin/javac";
 const JAVA_BIN = "/usr/bin/java";
 
+// Determine which shell to use
+const BASH_BIN = fs.existsSync("/bin/bash") ? "/bin/bash" : "/bin/sh";
+
 interface ExecOptions {
   env?: Record<string, string>;
 }
@@ -69,8 +72,9 @@ function executeWithTimeout(
   options?: ExecOptions
 ): Promise<ExecResult> {
   return new Promise((resolve) => {
-    // We use bash to handle redirects and basic piping
-    const proc = spawn("bash", ["-c", command], {
+    // We use bash/sh to handle redirects and basic piping
+    // Fall back to /bin/sh if /bin/bash doesn't exist
+    const proc = spawn(BASH_BIN, ["-c", command], {
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, ...options?.env },
     });
@@ -135,6 +139,32 @@ function executeWithTimeout(
 
 export function registerCodeExecutionRoutes(app: Router) {
   ensureExecDir();
+
+  // Health check endpoint to verify compilers are available
+  app.get("/api/execute/health", async (req, res) => {
+    try {
+      const checks: Record<string, boolean> = {};
+      const bins = {
+        python: PYTHON_BIN,
+        gcc: GCC_BIN,
+        gpp: GPP_BIN,
+        javac: JAVAC_BIN,
+        java: JAVA_BIN,
+        bash: BASH_BIN,
+      };
+      for (const [name, bin] of Object.entries(bins)) {
+        try {
+          execSync(`test -x "${bin}"`, { stdio: "ignore" });
+          checks[name] = true;
+        } catch {
+          checks[name] = false;
+        }
+      }
+      res.json({ status: "ok", compilers: checks });
+    } catch (err: any) {
+      res.status(500).json({ status: "error", message: err.message });
+    }
+  });
 
   app.post("/api/execute", async (req, res) => {
     try {

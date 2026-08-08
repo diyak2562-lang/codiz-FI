@@ -294,30 +294,37 @@ export default function CodingRound() {
       return;
     }
 
-    const result = await executeCode(code, selectedLang, problem.sampleInput);
-    let status: Submission["status"];
-    let points = 0;
-    let outputText = "";
+    setIsRunning(true);
+    try {
+      const result = await executeCode(code, selectedLang, problem.sampleInput);
+      let status: Submission["status"];
+      let points = 0;
+      let outputText = "";
 
-    if (result.status === "Runtime Error" || result.status === "Time Limit Exceeded") {
-      status = "Runtime Error";
-      outputText = `${result.status}: ${result.errors || result.output}`;
-      toast.error(`Submission failed: ${result.status}`);
-    } else if (checkAnswer(result.output, problem.expectedOutput)) {
-      status = "Accepted";
-      points = problem.points;
-      outputText = `Output: ${result.output}\nExpected: ${problem.expectedOutput}\n\nResult: ACCEPTED! +${problem.points} points awarded`;
-      toast.success(`"${problem.title}" accepted! +${problem.points} points!`);
-    } else {
-      status = "Wrong Answer";
-      outputText = `Output: ${result.output}\nExpected: ${problem.expectedOutput}\n\nResult: Wrong Answer`;
-      toast.warning(`"${problem.title}" — Wrong Answer`);
+      if (result.status === "Runtime Error" || result.status === "Time Limit Exceeded") {
+        status = "Runtime Error";
+        outputText = `${result.status}: ${result.errors || result.output}`;
+        toast.error(`Submission failed: ${result.status}`);
+      } else if (checkAnswer(result.output, problem.expectedOutput)) {
+        status = "Accepted";
+        points = problem.points;
+        outputText = `Output: ${result.output}\nExpected: ${problem.expectedOutput}\n\nResult: ACCEPTED! +${problem.points} points awarded`;
+        toast.success(`"${problem.title}" accepted! +${problem.points} points!`);
+      } else {
+        status = "Wrong Answer";
+        outputText = `Output: ${result.output}\nExpected: ${problem.expectedOutput}\n\nResult: Wrong Answer`;
+        toast.warning(`"${problem.title}" — Wrong Answer`);
+      }
+
+      const submission: Submission = { problemId: problem.id, language: selectedLang, status, output: outputText, points, time: new Date().toLocaleTimeString() };
+      setSubmissions((prev) => [...prev, submission]);
+      setOutput(outputText);
+      setShowOutput(true);
+    } catch (err: any) {
+      toast.error("Submission failed: " + err.message);
+    } finally {
+      setIsRunning(false);
     }
-
-    const submission: Submission = { problemId: problem.id, language: selectedLang, status, output: outputText, points, time: new Date().toLocaleTimeString() };
-    setSubmissions((prev) => [...prev, submission]);
-    setOutput(outputText);
-    setShowOutput(true);
   };
 
   const handleFinishRound = () => {

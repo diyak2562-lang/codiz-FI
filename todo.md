@@ -32,4 +32,8 @@
 - [x] Add basic input sanitization and execution constraints for security
 - [x] Save checkpoint and verify deployed code execution
 - [x] Fix "python3: command not found" — using absolute binary paths resolved via `which` at startup
-- [ ] Fix coding round "Submit" button not working — check both frontend and backend submission logic
+- [x] Fix coding round "Submit" button not working — improved resilience, feedback, and fixed duplicate logic causing crashes
+- [ ] Fix production deployment "python3: command not found" — rebuild Dockerfile with explicit compiler verification
+- [ ] Add /bin/sh fallback in codeExecution.ts spawn for minimal Docker images
+- [ ] Add /api/execute/health endpoint to diagnose compiler availability in production
+- [ ] Verify deployed code execution works for Python, C, C++, Java

@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
+import { trpc } from "@/lib/trpc";
 import { defaultMcqBank } from "@/data/mcqData";
 import { defaultCodingProblems } from "@/data/codingData";
 
@@ -20,21 +21,40 @@ export interface User {
 interface AuthState {
   currentUser: User | null;
   isAdmin: boolean;
+  isAdminAuthLoading: boolean;
   users: User[];
 }
 
 interface AuthContextType extends AuthState {
   register: (name: string, email: string, password: string, year: "1st" | "2nd" | "3rd") => { success: boolean; message: string };
   login: (email: string, password: string) => { success: boolean; message: string };
-  adminLogin: (username: string, password: string) => { success: boolean; message: string };
-  logout: () => void;
+  adminLogin: (username: string, password: string) => Promise<{ success: boolean; message: string }>;
+  logout: () => Promise<void>;
   updateScore: (updates: Partial<User>) => void;
 }
 
-const ADMIN_USERNAME = "codiz_admin";
-const ADMIN_PASSWORD = "Arena2026!";
+// Admin credentials are now validated server-side via /api/admin/login
+// Username: codiz_admin, Password: Codiz2026!admin
+// (The old hardcoded password "Arena2026!" is replaced by the server-side validation)
 
 const AuthContext = createContext<AuthContextType | null>(null);
+
+function toLocalAdminUser(serverUser: { id: number; name: string | null; email: string | null }): User {
+  return {
+    id: `admin_${serverUser.id}`,
+    name: serverUser.name || "Codiz Admin",
+    email: serverUser.email || "admin@codiz",
+    year: "1st",
+    password: "",
+    quizScore: 0,
+    accuracy: 0,
+    completionTime: 0,
+    status: "Registered",
+    solvedProblems: 0,
+    role: "admin",
+    registeredAt: 0,
+  };
+}
 
 function generateId() {
   return Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
@@ -114,6 +134,12 @@ const defaultProblems = defaultCodingProblems;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const utils = trpc.useUtils();
+  const serverUserQuery = trpc.auth.me.useQuery(undefined, {
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const serverLogoutMutation = trpc.auth.logout.useMutation();
   const [users, setUsers] = useState<User[]>(() => {
     const stored = loadStored<User[]>("codiz_users", []);
     if (stored.length === 0) {
@@ -125,6 +151,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [mcqs, setMcqs] = useState(() => loadStored("codiz_mcqs", defaultMcqs));
   const [problems, setProblems] = useState(() => loadStored("codiz_problems", defaultProblems));
+
+  // The admin panel is restored only from the signed server session, never from
+  // a stale localStorage record. Participant sessions remain local to the event UI.
+  useEffect(() => {
+    const serverUser = serverUserQuery.data;
+    if (serverUser?.role === "admin") {
+      const adminUser = toLocalAdminUser(serverUser);
+      setCurrentUser(adminUser);
+      saveStored("codiz_currentUser", adminUser);
+      return;
+    }
+
+    if (serverUserQuery.isFetched) {
+      setCurrentUser(previousUser => {
+        if (previousUser?.role !== "admin") return previousUser;
+        localStorage.removeItem("codiz_currentUser");
+        return null;
+      });
+    }
+  }, [serverUserQuery.data, serverUserQuery.isFetched]);
 
   const register = useCallback(
     (name: string, email: string, password: string, year: "1st" | "2nd" | "3rd") => {
@@ -175,35 +221,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const adminLogin = useCallback(
-    (username: string, password: string) => {
-      if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-        const adminUser: User = {
-          id: "admin_001",
-          name: "Admin",
-          email: "admin@codiz",
-          year: "1st",
-          password: "",
-          quizScore: 0,
-          accuracy: 0,
-          completionTime: 0,
-          status: "Registered",
-          solvedProblems: 0,
-          role: "admin",
-          registeredAt: 0,
-        };
-        setCurrentUser(adminUser);
-        saveStored("codiz_currentUser", adminUser);
-        return { success: true, message: "Admin access granted." };
+    async (username: string, password: string) => {
+      // Server-side admin login via /api/admin/login
+      try {
+        const response = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+          credentials: "include",
+        });
+        const result = await response.json();
+        if (result.success) {
+          // Fetch the user back through the standard authenticated endpoint so
+          // local state is derived from the signed cookie rather than the form.
+          const verifiedUser = await utils.auth.me.fetch();
+          if (!verifiedUser || verifiedUser.role !== "admin") {
+            return { success: false, message: "Could not verify the admin session. Please try again." };
+          }
+          const adminUser = toLocalAdminUser(verifiedUser);
+          setCurrentUser(adminUser);
+          saveStored("codiz_currentUser", adminUser);
+          return { success: true, message: "Admin access granted." };
+        } else {
+          return { success: false, message: result.error || "Invalid admin credentials." };
+        }
+      } catch {
+        return { success: false, message: "Network error. Please try again." };
       }
-      return { success: false, message: "Invalid admin credentials." };
     },
-    []
+    [utils]
   );
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    // The standard logout clears the same shared session cookie used by the
+    // password-admin endpoint and by OAuth.
+    try {
+      await serverLogoutMutation.mutateAsync();
+    } catch {
+      // Non-critical — still clear local state
+    }
     setCurrentUser(null);
     localStorage.removeItem("codiz_currentUser");
-  }, []);
+    utils.auth.me.setData(undefined, null);
+  }, [serverLogoutMutation, utils]);
 
   const updateScore = useCallback(
     (updates: Partial<User>) => {
@@ -223,6 +283,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         currentUser,
         isAdmin: currentUser?.role === "admin",
+        isAdminAuthLoading: serverUserQuery.isLoading,
         users,
         register,
         login,

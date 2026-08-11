@@ -36,7 +36,7 @@ export default function Register() {
 
   // Redirect if already logged in
   if (currentUser) {
-    navigate("/dashboard");
+    navigate(currentUser.role === "admin" ? "/admin" : "/dashboard");
     return null;
   }
 
@@ -65,8 +65,8 @@ export default function Register() {
     }
   };
 
-  const handleAdminLogin = (data: { username: string; password: string }) => {
-    const result = adminLogin(data.username, data.password);
+  const handleAdminLogin = async (data: { username: string; password: string }) => {
+    const result = await adminLogin(data.username, data.password);
     if (result.success) {
       toast.success(result.message);
       navigate("/admin");

@@ -59,7 +59,17 @@ interface Problem {
 }
 
 export default function Admin() {
-  const { currentUser, users } = useAuth();
+  const { currentUser, users, isAdminAuthLoading } = useAuth();
+
+  if (isAdminAuthLoading) {
+    return (
+      <div className="flex-1 py-20">
+        <div className="container max-w-2xl text-center">
+          <p className="font-mono text-sm text-cyan">Verifying organizer session…</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!currentUser || currentUser.role !== "admin") {
     return (
@@ -588,7 +598,7 @@ function SettingsTab() {
         </div>
 
         <div className="p-6 rounded-lg bg-card border border-border">
-          <h3 className="font-heading font-bold mb-4">Admin Credentials</h3>
+          <h3 className="font-heading font-bold mb-4">Admin Access</h3>
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-md bg-surface border border-border/30">
               <div>
@@ -596,14 +606,8 @@ function SettingsTab() {
                 <div className="font-mono text-sm">codiz_admin</div>
               </div>
             </div>
-            <div className="flex items-center justify-between p-3 rounded-md bg-surface border border-border/30">
-              <div>
-                <div className="text-sm font-medium">Password</div>
-                <div className="font-mono text-sm">Arena2026!</div>
-              </div>
-            </div>
             <p className="text-xs text-muted-foreground">
-              Share these credentials only with the event organizer. Participants should not have access to the admin panel.
+              The password is checked securely on the server and is not displayed in the dashboard. Share organizer access only with authorized event staff.
             </p>
           </div>
         </div>

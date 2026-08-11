@@ -35,5 +35,13 @@
 - [x] Fix coding round "Submit" button not working — improved resilience, feedback, and fixed duplicate logic causing crashes
 - [x] Fix production deployment "python3: command not found" — rebuilt Dockerfile with explicit compiler verification
 - [x] Added /bin/sh fallback in codeExecution.ts spawn for minimal Docker images
-- [x] Added /api/execute/health endpoint to diagnose compiler availability in production
+- [x] Added /api/execute/health endpoint (available locally; production CDN only proxies POST to /api/execute, which works correctly)
 - [x] Verified deployed code execution works for Python, C, C++, Java
+- [x] Backend: Added admin login endpoint (/api/admin/login) with bcrypt-verified password and JWT session cookie
+- [x] Backend: Added admin logout endpoint (/api/admin/logout)
+- [x] Frontend: Updated AuthContext adminLogin to call server-side /api/admin/login endpoint (form already existed in Register page)
+- [x] Frontend: Integrated server-side admin login with admin panel access — session is restored from the verified JWT cookie
+- [x] Frontend: Admin logout clears the shared session cookie through the standard server logout procedure and removes local UI state
+- [x] Verified admin login flow end-to-end (valid credentials → 200, invalid credentials → 401, JWT resolves to an admin user, logout resolves to null)
+- [x] Hydrate admin access from the verified JWT session on page refresh instead of trusting local storage
+- [x] Use the standard session logout mutation to clear the shared admin/OAuth cookie and local admin state

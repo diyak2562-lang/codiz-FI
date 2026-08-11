@@ -45,3 +45,4 @@
 - [x] Verified admin login flow end-to-end (valid credentials → 200, invalid credentials → 401, JWT resolves to an admin user, logout resolves to null)
 - [x] Hydrate admin access from the verified JWT session on page refresh instead of trusting local storage
 - [x] Use the standard session logout mutation to clear the shared admin/OAuth cookie and local admin state
+- [x] Fix React warning: moved Register-page redirect out of render and into an effect

@@ -2,7 +2,7 @@
  * Codiz — Register / Login Page
  * Codiz Design: Split layout with auth forms and info panel.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -34,9 +34,15 @@ export default function Register() {
   const [, navigate] = useLocation();
   const [adminMode, setAdminMode] = useState(false);
 
-  // Redirect if already logged in
-  if (currentUser) {
+  // Navigation is a side effect. Keeping it out of render prevents React's
+  // "Cannot update a component while rendering a different component" warning.
+  useEffect(() => {
+    if (!currentUser) return;
     navigate(currentUser.role === "admin" ? "/admin" : "/dashboard");
+  }, [currentUser, navigate]);
+
+  // Avoid flashing the login form while the redirect effect is scheduled.
+  if (currentUser) {
     return null;
   }
 

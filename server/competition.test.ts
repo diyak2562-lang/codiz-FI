@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeFinalCodingRound } from "./competition";
+import { rankFinalCompetitionResults, summarizeFinalCodingRound } from "./competition";
 
 describe("summarizeFinalCodingRound", () => {
   it("counts only accepted solutions and stores zero points for failed attempts", () => {
@@ -19,5 +19,15 @@ describe("summarizeFinalCodingRound", () => {
       { problemId: "easy-1", language: "Python", status: "Accepted", points: 10 },
       { problemId: "easy-1", language: "Python", status: "Accepted", points: 10 },
     ])).toThrow("only once");
+  });
+
+  it("ranks results by coding score, then MCQ score, then faster completion", () => {
+    const ranked = rankFinalCompetitionResults([
+      { id: "second", codingScore: 30, mcqScore: 18, durationSeconds: 900, submittedAt: new Date("2026-08-13T10:03:00Z") },
+      { id: "first", codingScore: 40, mcqScore: 12, durationSeconds: 1200, submittedAt: new Date("2026-08-13T10:04:00Z") },
+      { id: "third", codingScore: 30, mcqScore: 18, durationSeconds: 1200, submittedAt: new Date("2026-08-13T10:01:00Z") },
+    ]);
+
+    expect(ranked.map(result => result.id)).toEqual(["first", "second", "third"]);
   });
 });

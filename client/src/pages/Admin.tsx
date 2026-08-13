@@ -134,7 +134,7 @@ export default function Admin() {
           <TabsList className="grid grid-cols-4 mb-8">
             <TabsTrigger value="participants">
               <Users className="w-4 h-4 mr-2" />
-              Participants
+              Leaderboard
             </TabsTrigger>
             <TabsTrigger value="mcqs">
               <BookOpen className="w-4 h-4 mr-2" />
@@ -181,8 +181,8 @@ function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetit
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="font-heading font-bold text-xl">Final Results ({results.length})</h2>
-          <p className="text-xs text-muted-foreground mt-1">Updates automatically when a participant submits the coding round.</p>
+          <h2 className="font-heading font-bold text-xl">Organizer Leaderboard ({results.length})</h2>
+          <p className="text-xs text-muted-foreground mt-1">Detailed result audit. Rank uses coding score, MCQ score, time used, then final submission time.</p>
         </div>
       </div>
 
@@ -191,6 +191,7 @@ function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetit
           <table className="w-full">
             <thead>
               <tr className="border-b border-border">
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Rank</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Name</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Email</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Year</th>
@@ -198,13 +199,15 @@ function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetit
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Accuracy</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Problems</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Coding</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Time Used</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Status</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Submitted</th>
               </tr>
             </thead>
             <tbody>
-              {results.map((result) => (
+              {results.map((result, index) => (
                 <tr key={result.id} className="border-b border-border/30 hover:bg-accent/30 transition-colors">
+                  <td className="px-5 py-3 text-sm font-mono font-bold text-amber">#{index + 1}</td>
                   <td className="px-5 py-3 text-sm font-medium">{result.participantName}</td>
                   <td className="px-5 py-3 text-sm text-muted-foreground">{result.participantEmail}</td>
                   <td className="px-5 py-3 text-sm font-mono">{result.participantYear}</td>
@@ -212,6 +215,7 @@ function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetit
                   <td className="px-5 py-3 text-sm font-mono">{result.mcqAccuracy}%</td>
                   <td className="px-5 py-3 text-sm font-mono">{result.solvedProblems}/{result.totalProblems}</td>
                   <td className="px-5 py-3 text-sm font-mono text-amber">{result.codingScore} pts</td>
+                  <td className="px-5 py-3 text-sm font-mono whitespace-nowrap">{formatDuration(Number(result.durationSeconds))}</td>
                   <td className="px-5 py-3"><span className="px-2 py-1 rounded-full text-xs font-medium border bg-cyan/10 text-cyan border-cyan/20">{result.roundStatus}</span></td>
                   <td className="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(result.submittedAt).toLocaleString()}</td>
                 </tr>
@@ -237,6 +241,12 @@ function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetit
       </div>
     </div>
   );
+}
+
+function formatDuration(totalSeconds: number) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 function McqsTab() {

@@ -2,7 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { getFinalCompetitionResults, upsertFinalCompetitionResult } from "./db";
+import { getFinalCompetitionResults, getPublicCompetitionLeaderboard, upsertFinalCompetitionResult } from "./db";
 import { FINAL_ROUND_STATUS, summarizeFinalCodingRound } from "./competition";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 
@@ -54,6 +54,7 @@ export const appRouter = router({
       });
       return { success: true, ...summary } as const;
     }),
+    listPublicLeaderboard: publicProcedure.query(async () => getPublicCompetitionLeaderboard()),
     listFinalResults: adminProcedure.query(async () => getFinalCompetitionResults()),
   }),
 });

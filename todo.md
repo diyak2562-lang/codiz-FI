@@ -50,3 +50,7 @@
 - [x] Persist coding-round completion and score data in the database
 - [x] Load submitted coding results into the Admin panel instead of relying on browser-local state
 - [x] Verified a participant’s final submission persists in `competitionResults`, is returned to an authenticated organizer, and appears in Admin through automatic polling
+- [x] Simplify the participant leaderboard to rank, name, MCQ score, coding score, and status only
+- [x] Highlight first and second place clearly in the participant leaderboard
+- [x] Add an explanatory organizer leaderboard in Admin with accuracy, time used, full score details, and submission metadata
+- [x] Verified public and organizer leaderboards share the same persistent final-result data, ranking rule, and automatic refresh

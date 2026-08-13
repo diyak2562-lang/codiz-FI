@@ -33,3 +33,24 @@ export function summarizeFinalCodingRound(submissions: FinalCodingSubmission[]) 
     })),
   };
 }
+
+/**
+ * Applies the event ranking rule consistently in every view: coding points,
+ * then MCQ score, then less time used, then the earlier final submission.
+ */
+export function rankFinalCompetitionResults<
+  T extends { codingScore: number | string; mcqScore: number | string; durationSeconds: number | string; submittedAt: Date }
+>(results: T[]): T[] {
+  return [...results].sort((first, second) => {
+    const codingDifference = Number(second.codingScore) - Number(first.codingScore);
+    if (codingDifference !== 0) return codingDifference;
+
+    const mcqDifference = Number(second.mcqScore) - Number(first.mcqScore);
+    if (mcqDifference !== 0) return mcqDifference;
+
+    const timeDifference = Number(first.durationSeconds) - Number(second.durationSeconds);
+    if (timeDifference !== 0) return timeDifference;
+
+    return new Date(first.submittedAt).getTime() - new Date(second.submittedAt).getTime();
+  });
+}

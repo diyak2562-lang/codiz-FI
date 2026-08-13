@@ -1,7 +1,8 @@
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { competitionResults, InsertCompetitionResult, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
+import { rankFinalCompetitionResults } from "./competition";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -123,5 +124,18 @@ export async function getFinalCompetitionResults() {
     throw new Error("The results database is unavailable. Please try again shortly.");
   }
 
-  return db.select().from(competitionResults).orderBy(desc(competitionResults.submittedAt));
+  const results = await db.select().from(competitionResults);
+  return rankFinalCompetitionResults(results);
+}
+
+/** Returns the public-safe shape used by the participant leaderboard. */
+export async function getPublicCompetitionLeaderboard() {
+  const results = await getFinalCompetitionResults();
+  return results.map((result, index) => ({
+    rank: index + 1,
+    participantName: result.participantName,
+    mcqScore: result.mcqScore,
+    codingScore: result.codingScore,
+    roundStatus: result.roundStatus,
+  }));
 }

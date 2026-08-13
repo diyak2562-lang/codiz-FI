@@ -1,7 +1,28 @@
 import { COOKIE_NAME } from "@shared/const";
+import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { getFinalCompetitionResults, upsertFinalCompetitionResult } from "./db";
+import { FINAL_ROUND_STATUS, summarizeFinalCodingRound } from "./competition";
+import { adminProcedure, publicProcedure, router } from "./_core/trpc";
+
+const finalCodingSubmissionSchema = z.object({
+  problemId: z.string().trim().min(1).max(96),
+  language: z.enum(["C", "C++", "Python", "Java"]),
+  status: z.enum(["Accepted", "Wrong Answer", "Runtime Error"]),
+  points: z.number().int().min(0).max(100),
+});
+
+const finalCompetitionResultSchema = z.object({
+  participantId: z.string().trim().min(1).max(96),
+  participantName: z.string().trim().min(1).max(160),
+  participantEmail: z.string().trim().email().max(320),
+  participantYear: z.enum(["1st", "2nd", "3rd"]),
+  mcqScore: z.number().int().min(0).max(100),
+  mcqAccuracy: z.number().int().min(0).max(100),
+  durationSeconds: z.number().int().min(0).max(3600),
+  submissions: z.array(finalCodingSubmissionSchema).max(6),
+});
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -16,13 +37,25 @@ export const appRouter = router({
       } as const;
     }),
   }),
-
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  competition: router({
+    submitFinal: publicProcedure.input(finalCompetitionResultSchema).mutation(async ({ input }) => {
+      const summary = summarizeFinalCodingRound(input.submissions);
+      await upsertFinalCompetitionResult({
+        participantId: input.participantId,
+        participantName: input.participantName,
+        participantEmail: input.participantEmail.toLowerCase(),
+        participantYear: input.participantYear,
+        mcqScore: input.mcqScore,
+        mcqAccuracy: input.mcqAccuracy,
+        durationSeconds: input.durationSeconds,
+        totalProblems: 6,
+        roundStatus: FINAL_ROUND_STATUS,
+        ...summary,
+      });
+      return { success: true, ...summary } as const;
+    }),
+    listFinalResults: adminProcedure.query(async () => getFinalCompetitionResults()),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

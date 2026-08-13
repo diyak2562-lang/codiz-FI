@@ -46,3 +46,7 @@
 - [x] Hydrate admin access from the verified JWT session on page refresh instead of trusting local storage
 - [x] Use the standard session logout mutation to clear the shared admin/OAuth cookie and local admin state
 - [x] Fix React warning: moved Register-page redirect out of render and into an effect
+- [x] Add a final coding-round submission that confirms and saves the complete participant result
+- [x] Persist coding-round completion and score data in the database
+- [x] Load submitted coding results into the Admin panel instead of relying on browser-local state
+- [x] Verified a participant’s final submission persists in `competitionResults`, is returned to an authenticated organizer, and appears in Admin through automatic polling

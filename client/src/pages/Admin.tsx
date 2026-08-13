@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { useAuth, getStoredMcqs, getStoredProblems, saveMcqs, saveProblems } from "@/contexts/AuthContext";
+import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,8 +59,30 @@ interface Problem {
   points: number;
 }
 
+type FinalCompetitionResult = {
+  id: number;
+  participantId: string;
+  participantName: string;
+  participantEmail: string;
+  participantYear: "1st" | "2nd" | "3rd";
+  mcqScore: number;
+  mcqAccuracy: number;
+  codingScore: number;
+  solvedProblems: number;
+  submittedProblemCount: number;
+  totalProblems: number;
+  durationSeconds: number;
+  roundStatus: string;
+  submittedAt: Date;
+};
+
 export default function Admin() {
-  const { currentUser, users, isAdminAuthLoading } = useAuth();
+  const { currentUser, isAdminAuthLoading } = useAuth();
+  const finalResultsQuery = trpc.competition.listFinalResults.useQuery(undefined, {
+    enabled: currentUser?.role === "admin",
+    refetchInterval: 5_000,
+    refetchOnWindowFocus: true,
+  });
 
   if (isAdminAuthLoading) {
     return (
@@ -128,7 +151,11 @@ export default function Admin() {
           </TabsList>
 
           <TabsContent value="participants">
-            <ParticipantsTab users={users} />
+            <ParticipantsTab
+              results={(finalResultsQuery.data ?? []) as FinalCompetitionResult[]}
+              isLoading={finalResultsQuery.isLoading}
+              error={finalResultsQuery.error?.message}
+            />
           </TabsContent>
 
           <TabsContent value="mcqs">
@@ -140,7 +167,7 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="settings">
-            <SettingsTab />
+            <SettingsTab results={(finalResultsQuery.data ?? []) as FinalCompetitionResult[]} />
           </TabsContent>
         </Tabs>
       </div>
@@ -148,13 +175,15 @@ export default function Admin() {
   );
 }
 
-function ParticipantsTab({ users }: { users: any[] }) {
-  const regularUsers = users.filter((u) => u.role !== "admin");
+function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetitionResult[]; isLoading: boolean; error?: string }) {
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-heading font-bold text-xl">Participants ({regularUsers.length})</h2>
+        <div>
+          <h2 className="font-heading font-bold text-xl">Final Results ({results.length})</h2>
+          <p className="text-xs text-muted-foreground mt-1">Updates automatically when a participant submits the coding round.</p>
+        </div>
       </div>
 
       <div className="rounded-lg bg-card border border-border arena-glow overflow-hidden">
@@ -168,37 +197,41 @@ function ParticipantsTab({ users }: { users: any[] }) {
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">MCQ</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Accuracy</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Problems</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Coding</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Status</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Submitted</th>
               </tr>
             </thead>
             <tbody>
-              {regularUsers.map((user) => (
-                <tr key={user.id} className="border-b border-border/30 hover:bg-accent/30 transition-colors">
-                  <td className="px-5 py-3 text-sm font-medium">{user.name}</td>
-                  <td className="px-5 py-3 text-sm text-muted-foreground">{user.email}</td>
-                  <td className="px-5 py-3 text-sm font-mono">{user.year}</td>
-                  <td className="px-5 py-3 text-sm font-mono text-cyan">{user.quizScore}/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === user.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</td>
-                  <td className="px-5 py-3 text-sm font-mono">{user.accuracy}%</td>
-                  <td className="px-5 py-3 text-sm font-mono">{user.solvedProblems}/6</td>
-                  <td className="px-5 py-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${
-                      user.status === "Qualified" ? "bg-success/10 text-success border-success/20" :
-                      user.status === "Coding round started" || user.status === "Coding round completed" ? "bg-cyan/10 text-cyan border-cyan/20" :
-                      "bg-amber/10 text-amber border-amber/20"
-                    }`}>
-                      {user.status}
-                    </span>
-                  </td>
+              {results.map((result) => (
+                <tr key={result.id} className="border-b border-border/30 hover:bg-accent/30 transition-colors">
+                  <td className="px-5 py-3 text-sm font-medium">{result.participantName}</td>
+                  <td className="px-5 py-3 text-sm text-muted-foreground">{result.participantEmail}</td>
+                  <td className="px-5 py-3 text-sm font-mono">{result.participantYear}</td>
+                  <td className="px-5 py-3 text-sm font-mono text-cyan">{result.mcqScore}</td>
+                  <td className="px-5 py-3 text-sm font-mono">{result.mcqAccuracy}%</td>
+                  <td className="px-5 py-3 text-sm font-mono">{result.solvedProblems}/{result.totalProblems}</td>
+                  <td className="px-5 py-3 text-sm font-mono text-amber">{result.codingScore} pts</td>
+                  <td className="px-5 py-3"><span className="px-2 py-1 rounded-full text-xs font-medium border bg-cyan/10 text-cyan border-cyan/20">{result.roundStatus}</span></td>
+                  <td className="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(result.submittedAt).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        {regularUsers.length === 0 && (
+        {isLoading && (
+          <div className="py-12 text-center"><p className="text-sm text-muted-foreground">Loading submitted results…</p></div>
+        )}
+
+        {!isLoading && error && (
+          <div className="py-12 text-center"><p className="text-sm text-danger">Could not load submitted results: {error}</p></div>
+        )}
+
+        {!isLoading && !error && results.length === 0 && (
           <div className="py-12 text-center">
             <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No participants registered yet.</p>
+            <p className="text-sm text-muted-foreground">No final coding-round results have been submitted yet.</p>
           </div>
         )}
       </div>
@@ -566,9 +599,7 @@ function ProblemsTab() {
   );
 }
 
-function SettingsTab() {
-  const { users } = useAuth();
-  const regularUsers = users.filter((u) => u.role !== "admin");
+function SettingsTab({ results }: { results: FinalCompetitionResult[] }) {
 
   return (
     <div>
@@ -579,18 +610,18 @@ function SettingsTab() {
           <h3 className="font-heading font-bold mb-4">Event Statistics</h3>
           <div className="grid sm:grid-cols-3 gap-4">
             <div className="p-4 rounded-md bg-surface border border-border/30 text-center">
-              <div className="font-mono font-bold text-2xl text-cyan">{regularUsers.length}</div>
-              <div className="text-xs text-muted-foreground">Registered</div>
+              <div className="font-mono font-bold text-2xl text-cyan">{results.length}</div>
+              <div className="text-xs text-muted-foreground">Final Results</div>
             </div>
             <div className="p-4 rounded-md bg-surface border border-border/30 text-center">
               <div className="font-mono font-bold text-2xl text-success">
-                {regularUsers.filter((u) => u.quizScore >= 15).length}
+                {results.filter((result) => result.mcqScore >= 15).length}
               </div>
               <div className="text-xs text-muted-foreground">Qualified</div>
             </div>
             <div className="p-4 rounded-md bg-surface border border-border/30 text-center">
               <div className="font-mono font-bold text-2xl text-amber">
-                {regularUsers.filter((u) => u.solvedProblems > 0).length}
+                {results.filter((result) => result.solvedProblems > 0).length}
               </div>
               <div className="text-xs text-muted-foreground">Coding Active</div>
             </div>
@@ -618,19 +649,19 @@ function SettingsTab() {
             <Button
               variant="outline"
               onClick={() => {
-                const data = JSON.stringify(regularUsers, null, 2);
+                const data = JSON.stringify(results, null, 2);
                 const blob = new Blob([data], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = "code-arena-participants.json";
+                a.download = "codiz-final-results.json";
                 a.click();
                 URL.revokeObjectURL(url);
               }}
               className="gap-2"
             >
               <Download className="w-4 h-4" />
-              Export Participants
+              Export Final Results
             </Button>
           </div>
         </div>

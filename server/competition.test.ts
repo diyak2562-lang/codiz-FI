@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankFinalCompetitionResults, summarizeFinalCodingRound } from "./competition";
+import { CODING_ROUND_COMPLETED_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, rankFinalCompetitionResults, summarizeFinalCodingRound } from "./competition";
 
 describe("summarizeFinalCodingRound", () => {
   it("counts only accepted solutions and stores zero points for failed attempts", () => {
@@ -29,5 +29,10 @@ describe("summarizeFinalCodingRound", () => {
     ]);
 
     expect(ranked.map(result => result.id)).toEqual(["first", "second", "third"]);
+  });
+
+  it("recognizes only an explicit whole-competition submission as final", () => {
+    expect(isFinalCompetitionSubmitted(CODING_ROUND_COMPLETED_STATUS)).toBe(false);
+    expect(isFinalCompetitionSubmitted(FINAL_COMPETITION_STATUS)).toBe(true);
   });
 });

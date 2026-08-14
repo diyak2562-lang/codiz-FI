@@ -5,7 +5,12 @@ export type FinalCodingSubmission = {
   points: number;
 };
 
-export const FINAL_ROUND_STATUS = "Coding round completed" as const;
+export const CODING_ROUND_COMPLETED_STATUS = "Coding round completed" as const;
+export const FINAL_COMPETITION_STATUS = "Competition submitted" as const;
+
+export function isFinalCompetitionSubmitted(roundStatus: string) {
+  return roundStatus === FINAL_COMPETITION_STATUS;
+}
 
 /**
  * Derives the stored coding totals from the per-problem submission snapshot.

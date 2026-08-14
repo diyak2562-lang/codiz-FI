@@ -12,7 +12,7 @@ export interface User {
   quizScore: number;
   accuracy: number;
   completionTime: number;
-  status: "Registered" | "Qualified" | "Practice more" | "Coding round started" | "Coding round completed";
+  status: "Registered" | "Qualified" | "Practice more" | "Coding round started" | "Coding round completed" | "Competition submitted";
   solvedProblems: number;
   role: "user" | "admin";
   registeredAt: number;

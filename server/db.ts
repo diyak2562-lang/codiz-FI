@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { competitionResults, InsertCompetitionResult, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
-import { rankFinalCompetitionResults } from "./competition";
+import { FINAL_COMPETITION_STATUS, rankFinalCompetitionResults } from "./competition";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -128,14 +128,31 @@ export async function getFinalCompetitionResults() {
   return rankFinalCompetitionResults(results);
 }
 
+export async function getCompetitionResultByEmail(participantEmail: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("The results database is unavailable. Please try again shortly.");
+  }
+
+  const records = await db
+    .select()
+    .from(competitionResults)
+    .where(eq(competitionResults.participantEmail, participantEmail.toLowerCase()))
+    .limit(1);
+
+  return records[0];
+}
+
 /** Returns the public-safe shape used by the participant leaderboard. */
 export async function getPublicCompetitionLeaderboard() {
   const results = await getFinalCompetitionResults();
-  return results.map((result, index) => ({
-    rank: index + 1,
-    participantName: result.participantName,
-    mcqScore: result.mcqScore,
-    codingScore: result.codingScore,
-    roundStatus: result.roundStatus,
-  }));
+  return results
+    .filter(result => result.roundStatus === FINAL_COMPETITION_STATUS)
+    .map((result, index) => ({
+      rank: index + 1,
+      participantName: result.participantName,
+      mcqScore: result.mcqScore,
+      codingScore: result.codingScore,
+      roundStatus: result.roundStatus,
+    }));
 }

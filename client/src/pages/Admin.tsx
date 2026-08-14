@@ -182,7 +182,7 @@ function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetit
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="font-heading font-bold text-xl">Organizer Leaderboard ({results.length})</h2>
-          <p className="text-xs text-muted-foreground mt-1">Detailed result audit. Rank uses coding score, MCQ score, time used, then final submission time.</p>
+          <p className="text-xs text-muted-foreground mt-1">Detailed result audit. “Competition submitted” is a locked final result; “Coding round completed” still awaits the participant’s final confirmation.</p>
         </div>
       </div>
 

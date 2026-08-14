@@ -1,9 +1,10 @@
 import { COOKIE_NAME } from "@shared/const";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { getFinalCompetitionResults, getPublicCompetitionLeaderboard, upsertFinalCompetitionResult } from "./db";
-import { FINAL_ROUND_STATUS, summarizeFinalCodingRound } from "./competition";
+import { getCompetitionResultByEmail, getFinalCompetitionResults, getPublicCompetitionLeaderboard, upsertFinalCompetitionResult } from "./db";
+import { CODING_ROUND_COMPLETED_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, summarizeFinalCodingRound } from "./competition";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 
 const finalCodingSubmissionSchema = z.object({
@@ -38,18 +39,46 @@ export const appRouter = router({
     }),
   }),
   competition: router({
-    submitFinal: publicProcedure.input(finalCompetitionResultSchema).mutation(async ({ input }) => {
+    completeCodingRound: publicProcedure.input(finalCompetitionResultSchema).mutation(async ({ input }) => {
+      const email = input.participantEmail.toLowerCase();
+      const existing = await getCompetitionResultByEmail(email);
+      if (existing && isFinalCompetitionSubmitted(existing.roundStatus)) {
+        throw new TRPCError({ code: "CONFLICT", message: "This competition result has already been finally submitted and is locked." });
+      }
+
       const summary = summarizeFinalCodingRound(input.submissions);
       await upsertFinalCompetitionResult({
         participantId: input.participantId,
         participantName: input.participantName,
-        participantEmail: input.participantEmail.toLowerCase(),
+        participantEmail: email,
         participantYear: input.participantYear,
         mcqScore: input.mcqScore,
         mcqAccuracy: input.mcqAccuracy,
         durationSeconds: input.durationSeconds,
         totalProblems: 6,
-        roundStatus: FINAL_ROUND_STATUS,
+        roundStatus: CODING_ROUND_COMPLETED_STATUS,
+        ...summary,
+      });
+      return { success: true, ...summary } as const;
+    }),
+    submitFinal: publicProcedure.input(finalCompetitionResultSchema).mutation(async ({ input }) => {
+      const email = input.participantEmail.toLowerCase();
+      const existing = await getCompetitionResultByEmail(email);
+      if (existing && (existing.participantId !== input.participantId || isFinalCompetitionSubmitted(existing.roundStatus))) {
+        throw new TRPCError({ code: "CONFLICT", message: "This competition result is already locked or does not match the active participant." });
+      }
+
+      const summary = summarizeFinalCodingRound(input.submissions);
+      await upsertFinalCompetitionResult({
+        participantId: input.participantId,
+        participantName: input.participantName,
+        participantEmail: email,
+        participantYear: input.participantYear,
+        mcqScore: input.mcqScore,
+        mcqAccuracy: input.mcqAccuracy,
+        durationSeconds: input.durationSeconds,
+        totalProblems: 6,
+        roundStatus: FINAL_COMPETITION_STATUS,
         ...summary,
       });
       return { success: true, ...summary } as const;

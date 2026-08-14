@@ -54,3 +54,7 @@
 - [x] Highlight first and second place clearly in the participant leaderboard
 - [x] Add an explanatory organizer leaderboard in Admin with accuracy, time used, full score details, and submission metadata
 - [x] Verified public and organizer leaderboards share the same persistent final-result data, ranking rule, and automatic refresh
+- [x] Add a separate Final Submit Competition button after MCQ and coding round completion
+- [x] Require explicit confirmation before locking the complete competition result
+- [x] Persist the final competition-submitted status and display it in the Admin leaderboard
+- [x] Verified final competition submission persists once, returns a 409 conflict on repeat submission, and exposes only locked results publicly

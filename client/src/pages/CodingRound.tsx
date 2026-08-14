@@ -1,7 +1,7 @@
 /*
  * Codiz — Coding Round (Enhanced)
  * Codiz Design: Full-width editor with problem panel, language selector,
- * output console, Run/Submit per-problem, and Final Submit to complete the round.
+ * output console, Run/Submit per-problem, coding-round completion, and a separate final competition submission.
  * Locked/unauthorized states render as arena gates with HUD data.
  */
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -191,6 +191,7 @@ const CODING_TIME = 3600;
 
 export default function CodingRound() {
   const { currentUser, updateScore } = useAuth();
+  const completeCodingMutation = trpc.competition.completeCodingRound.useMutation();
   const submitFinalMutation = trpc.competition.submitFinal.useMutation();
   const [allProblems] = useState<Problem[]>(() => getStoredProblems() as Problem[]);
   const [selectedLang, setSelectedLang] = useState("Python");
@@ -199,12 +200,14 @@ export default function CodingRound() {
   const [output, setOutput] = useState("");
   const [showOutput, setShowOutput] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
-  const [roundCompleted, setRoundCompleted] = useState(false);
+  const [roundCompleted, setRoundCompleted] = useState(() => currentUser?.status === "Coding round completed" || currentUser?.status === "Competition submitted");
   const [timeLeft, setTimeLeft] = useState(CODING_TIME);
   const [isRunning, setIsRunning] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
-  const [isFinalizing, setIsFinalizing] = useState(false);
+  const [isCompletingCoding, setIsCompletingCoding] = useState(false);
+  const [isFinalizingCompetition, setIsFinalizingCompetition] = useState(false);
+  const [showFinalCompetitionDialog, setShowFinalCompetitionDialog] = useState(false);
   const [editorTheme, setEditorTheme] = useState<"dark" | "light">("dark");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -330,40 +333,64 @@ export default function CodingRound() {
     }
   };
 
-  const handleFinishRound = async () => {
-    if (!currentUser || isFinalizing) return;
+  const buildCompetitionPayload = () => {
+    if (!currentUser) return null;
+    return {
+      participantId: currentUser.id,
+      participantName: currentUser.name,
+      participantEmail: currentUser.email,
+      participantYear: currentUser.year,
+      mcqScore: currentUser.quizScore,
+      mcqAccuracy: currentUser.accuracy,
+      durationSeconds: Math.max(0, CODING_TIME - timeLeft),
+      submissions: submissions.map(({ problemId, language, status, points }) => ({
+        problemId,
+        language: language as "C" | "C++" | "Python" | "Java",
+        status,
+        points,
+      })),
+    };
+  };
+
+  const handleCompleteCodingRound = async () => {
+    const payload = buildCompetitionPayload();
+    if (!payload || isCompletingCoding) return;
 
     const acceptedCount = submissions.filter((s) => s.status === "Accepted").length;
     const totalPoints = submissions.reduce((sum, s) => sum + s.points, 0);
-    setIsFinalizing(true);
+    setIsCompletingCoding(true);
 
     try {
-      await submitFinalMutation.mutateAsync({
-        participantId: currentUser.id,
-        participantName: currentUser.name,
-        participantEmail: currentUser.email,
-        participantYear: currentUser.year,
-        mcqScore: currentUser.quizScore,
-        mcqAccuracy: currentUser.accuracy,
-        durationSeconds: Math.max(0, CODING_TIME - timeLeft),
-        submissions: submissions.map(({ problemId, language, status, points }) => ({
-          problemId,
-          language: language as "C" | "C++" | "Python" | "Java",
-          status,
-          points,
-        })),
-      });
+      await completeCodingMutation.mutateAsync(payload);
 
       stopTimer();
       updateScore({ solvedProblems: acceptedCount, status: "Coding round completed" });
       setRoundCompleted(true);
       setShowConfirmDialog(false);
-      toast.success(`Final result submitted! ${acceptedCount} problems accepted, ${totalPoints} coding points recorded.`);
+      toast.success(`Coding round complete. Review your summary, then submit the full competition result.`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unable to save your final result.";
+      const message = error instanceof Error ? error.message : "Unable to complete the coding round.";
       toast.error(message);
     } finally {
-      setIsFinalizing(false);
+      setIsCompletingCoding(false);
+    }
+  };
+
+  const handleFinalCompetitionSubmission = async () => {
+    const payload = buildCompetitionPayload();
+    if (!payload || isFinalizingCompetition) return;
+
+    setIsFinalizingCompetition(true);
+    try {
+      await submitFinalMutation.mutateAsync(payload);
+      updateScore({ status: "Competition submitted" });
+      setShowFinalCompetitionDialog(false);
+      toast.success("Competition submitted successfully. Your final result is locked.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to submit the final competition result.";
+      toast.error(message);
+    } finally {
+      setIsFinalizingCompetition(false);
     }
   };
 
@@ -480,6 +507,7 @@ export default function CodingRound() {
           <div className="p-8 rounded-lg border text-center mb-8 bg-card border-border arena-glow">
             <Trophy className="w-16 h-16 text-cyan mx-auto mb-4" />
             <h1 className="text-3xl font-heading font-bold mb-2">Coding Round <span className="text-cyan">Complete</span></h1>
+            <p className="text-sm text-muted-foreground">Review the combined round summary below, then use the final competition submission to lock your result.</p>
             <div className="grid grid-cols-3 gap-4 mt-6 mb-6">
               <div className="p-4 rounded-md bg-surface border border-border/30">
                 <div className="font-mono font-bold text-2xl text-cyan">{acceptedCount}</div>
@@ -518,6 +546,33 @@ export default function CodingRound() {
                   })}
                 </div>
               </div>
+            )}
+            {currentUser?.status === "Competition submitted" ? (
+              <div className="mt-6 p-4 rounded-md bg-success/10 border border-success/30 text-success text-sm font-medium">
+                Competition submitted and locked. Your organizer can now view the final result.
+              </div>
+            ) : (
+              <AlertDialog open={showFinalCompetitionDialog} onOpenChange={setShowFinalCompetitionDialog}>
+                <AlertDialogTrigger asChild>
+                  <Button className="mt-6 gap-2 bg-amber text-background hover:bg-amber/80" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+                    <Flag className="w-4 h-4" /> Final Submit Competition
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="bg-card border-border">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="flex items-center gap-2"><AlertCircle className="w-5 h-5 text-amber" /> Confirm Final Competition Submission</AlertDialogTitle>
+                    <AlertDialogDescription className="text-muted-foreground">
+                      This is your final step. Your MCQ score, coding score, and submitted solutions will be locked and shared with the organizer. You will not be able to change this result afterward.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Review Again</AlertDialogCancel>
+                    <AlertDialogAction onClick={(event) => { event.preventDefault(); void handleFinalCompetitionSubmission(); }} disabled={isFinalizingCompetition} className="bg-amber text-background hover:bg-amber/80">
+                      {isFinalizingCompetition ? "Submitting Competition..." : "Yes, Submit Everything"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             )}
             <div className="flex gap-3 justify-center mt-6">
               <Link href="/leaderboard">
@@ -562,18 +617,17 @@ export default function CodingRound() {
               <AlertDialogTrigger asChild>
                 <Button className="gap-2 bg-amber text-background hover:bg-amber/80 transition-all duration-150 active:scale-[0.97]" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
                   <Flag className="w-4 h-4" />
-                  Final Submit Coding Round
+                  Complete Coding Round
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent className="bg-card border-border">
                 <AlertDialogHeader>
                   <AlertDialogTitle className="flex items-center gap-2">
                     <AlertCircle className="w-5 h-5 text-amber" />
-                    Confirm Round Submission
+                    Confirm Coding Round Completion
                   </AlertDialogTitle>
                   <AlertDialogDescription className="text-muted-foreground">
-                    Are you sure you want to submit your complete coding-round result?
-                    Your accepted solutions, coding score, MCQ score, and participant details will be saved for the organizer.
+                    Are you sure you want to complete the coding round? You can review this summary before using the separate final competition submission to lock all results.
                     <div className="mt-3 p-3 rounded-md bg-amber/10 border border-amber/20">
                       <p className="text-sm font-mono">
                         Accepted: <span className="text-success font-bold">{submissions.filter((s) => s.status === "Accepted").length}</span> / {problems.length}
@@ -588,12 +642,12 @@ export default function CodingRound() {
                   <AlertDialogAction
                     onClick={(event) => {
                       event.preventDefault();
-                      void handleFinishRound();
+                      void handleCompleteCodingRound();
                     }}
-                    disabled={isFinalizing}
+                    disabled={isCompletingCoding}
                     className="bg-amber text-background hover:bg-amber/80"
                   >
-                    {isFinalizing ? "Saving Result..." : "Yes, Submit Final Result"}
+                    {isCompletingCoding ? "Completing Coding Round..." : "Yes, Complete Coding Round"}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

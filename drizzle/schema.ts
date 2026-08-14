@@ -1,4 +1,4 @@
-import { int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { boolean, int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -49,3 +49,12 @@ export const competitionResults = mysqlTable("competitionResults", {
 
 export type CompetitionResult = typeof competitionResults.$inferSelect;
 export type InsertCompetitionResult = typeof competitionResults.$inferInsert;
+
+/** A singleton record for organizer-controlled event visibility settings. */
+export const eventSettings = mysqlTable("eventSettings", {
+  id: int("id").primaryKey().default(1),
+  publicLeaderboardPublished: boolean("publicLeaderboardPublished").notNull().default(false),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type EventSettings = typeof eventSettings.$inferSelect;

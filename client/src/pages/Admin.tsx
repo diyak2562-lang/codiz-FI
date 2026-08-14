@@ -8,6 +8,7 @@ import { useAuth, getStoredMcqs, getStoredProblems, saveMcqs, saveProblems } fro
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -82,6 +83,16 @@ export default function Admin() {
     enabled: currentUser?.role === "admin",
     refetchInterval: 5_000,
     refetchOnWindowFocus: true,
+  });
+  const leaderboardSettingsQuery = trpc.competition.getLeaderboardSettings.useQuery(undefined, {
+    enabled: currentUser?.role === "admin",
+  });
+  const setLeaderboardPublishedMutation = trpc.competition.setLeaderboardPublished.useMutation({
+    onSuccess: (settings) => {
+      leaderboardSettingsQuery.refetch();
+      toast.success(settings.publicLeaderboardPublished ? "Public leaderboard published." : "Public leaderboard hidden from participants.");
+    },
+    onError: () => toast.error("Could not update leaderboard visibility. Please try again."),
   });
 
   if (isAdminAuthLoading) {
@@ -167,7 +178,13 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="settings">
-            <SettingsTab results={(finalResultsQuery.data ?? []) as FinalCompetitionResult[]} />
+            <SettingsTab
+              results={(finalResultsQuery.data ?? []) as FinalCompetitionResult[]}
+              leaderboardPublished={leaderboardSettingsQuery.data?.publicLeaderboardPublished ?? false}
+              settingsLoading={leaderboardSettingsQuery.isLoading}
+              settingsUpdating={setLeaderboardPublishedMutation.isPending}
+              onLeaderboardPublishedChange={(isPublished) => setLeaderboardPublishedMutation.mutate({ isPublished })}
+            />
           </TabsContent>
         </Tabs>
       </div>
@@ -609,7 +626,13 @@ function ProblemsTab() {
   );
 }
 
-function SettingsTab({ results }: { results: FinalCompetitionResult[] }) {
+function SettingsTab({ results, leaderboardPublished, settingsLoading, settingsUpdating, onLeaderboardPublishedChange }: {
+  results: FinalCompetitionResult[];
+  leaderboardPublished: boolean;
+  settingsLoading: boolean;
+  settingsUpdating: boolean;
+  onLeaderboardPublishedChange: (isPublished: boolean) => void;
+}) {
 
   return (
     <div>
@@ -634,6 +657,25 @@ function SettingsTab({ results }: { results: FinalCompetitionResult[] }) {
                 {results.filter((result) => result.solvedProblems > 0).length}
               </div>
               <div className="text-xs text-muted-foreground">Coding Active</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 rounded-lg bg-card border border-border">
+          <h3 className="font-heading font-bold mb-4">Participant Leaderboard</h3>
+          <div className="flex items-center justify-between gap-5 p-4 rounded-md bg-surface border border-border/30">
+            <div>
+              <div className="text-sm font-medium">Publish final rankings</div>
+              <p className="text-xs text-muted-foreground mt-1">When off, participants see a results-pending message while organizer access remains available.</p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className={`text-xs font-mono ${leaderboardPublished ? "text-success" : "text-amber"}`}>{leaderboardPublished ? "PUBLISHED" : "HIDDEN"}</span>
+              <Switch
+                checked={leaderboardPublished}
+                disabled={settingsLoading || settingsUpdating}
+                onCheckedChange={onLeaderboardPublishedChange}
+                aria-label="Publish public leaderboard"
+              />
             </div>
           </div>
         </div>

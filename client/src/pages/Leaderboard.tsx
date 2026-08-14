@@ -4,7 +4,7 @@
  */
 import { useAuth } from "@/contexts/AuthContext";
 import { trpc } from "@/lib/trpc";
-import { Medal, Trophy, Users } from "lucide-react";
+import { EyeOff, Medal, Trophy, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 type PublicLeaderboardEntry = {
@@ -14,6 +14,8 @@ type PublicLeaderboardEntry = {
   codingScore: number;
   roundStatus: string;
 };
+
+type PublicLeaderboardResponse = { isPublished: boolean; entries: PublicLeaderboardEntry[] };
 
 function getRankColor(rank: number) {
   if (rank === 1) return "text-amber";
@@ -35,7 +37,8 @@ export default function Leaderboard() {
     refetchInterval: 5_000,
     refetchOnWindowFocus: true,
   });
-  const entries = (leaderboardQuery.data ?? []) as PublicLeaderboardEntry[];
+  const response = (leaderboardQuery.data ?? { isPublished: false, entries: [] }) as PublicLeaderboardResponse;
+  const entries = response.entries;
 
   return (
     <div className="flex-1 py-12">
@@ -45,6 +48,14 @@ export default function Leaderboard() {
           <p className="text-muted-foreground">Live final standings with participant-friendly score details only.</p>
         </header>
 
+        {!leaderboardQuery.isLoading && !leaderboardQuery.error && !response.isPublished ? (
+          <section className="rounded-lg border border-amber/25 bg-amber/5 py-16 px-6 text-center">
+            <EyeOff className="w-11 h-11 text-amber mx-auto mb-4" />
+            <h2 className="font-heading font-bold text-xl mb-2">Rankings are not published yet</h2>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">The organizer is still reviewing final submissions. Please check back after the results are released.</p>
+          </section>
+        ) : (
+          <>
         {(entries[0] || entries[1]) && (
           <section className="grid sm:grid-cols-2 gap-4 mb-6" aria-label="Current leaders">
             {entries[0] && <LeaderCard entry={entries[0]} label="1st Place" icon={<Trophy className="w-5 h-5 text-amber" />} className="border-amber/35 bg-amber/5" />}
@@ -101,6 +112,8 @@ export default function Leaderboard() {
         </div>
 
         <p className="mt-6 text-xs text-muted-foreground">Rank order: coding points, then MCQ score, then faster final completion. Accuracy, timing, email, and detailed solutions remain private.</p>
+          </>
+        )}
       </div>
     </div>
   );

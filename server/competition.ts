@@ -12,6 +12,10 @@ export function isFinalCompetitionSubmitted(roundStatus: string) {
   return roundStatus === FINAL_COMPETITION_STATUS;
 }
 
+export function buildPublicLeaderboardResponse<T>(isPublished: boolean, entries: T[]) {
+  return { isPublished, entries: isPublished ? entries : [] };
+}
+
 /**
  * Derives the stored coding totals from the per-problem submission snapshot.
  * The final-record endpoint never trusts aggregate scores sent by the browser.

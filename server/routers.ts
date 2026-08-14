@@ -3,8 +3,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { getCompetitionResultByEmail, getFinalCompetitionResults, getPublicCompetitionLeaderboard, upsertFinalCompetitionResult } from "./db";
-import { CODING_ROUND_COMPLETED_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, summarizeFinalCodingRound } from "./competition";
+import { getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getPublicCompetitionLeaderboard, setPublicLeaderboardPublished, upsertFinalCompetitionResult } from "./db";
+import { buildPublicLeaderboardResponse, CODING_ROUND_COMPLETED_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, summarizeFinalCodingRound } from "./competition";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 
 const finalCodingSubmissionSchema = z.object({
@@ -83,7 +83,15 @@ export const appRouter = router({
       });
       return { success: true, ...summary } as const;
     }),
-    listPublicLeaderboard: publicProcedure.query(async () => getPublicCompetitionLeaderboard()),
+    getLeaderboardSettings: adminProcedure.query(async () => getEventSettings()),
+    setLeaderboardPublished: adminProcedure.input(z.object({ isPublished: z.boolean() })).mutation(async ({ input }) => setPublicLeaderboardPublished(input.isPublished)),
+    listPublicLeaderboard: publicProcedure.query(async () => {
+      const settings = await getEventSettings();
+      if (!settings.publicLeaderboardPublished) {
+        return buildPublicLeaderboardResponse(false, []);
+      }
+      return buildPublicLeaderboardResponse(true, await getPublicCompetitionLeaderboard());
+    }),
     listFinalResults: adminProcedure.query(async () => getFinalCompetitionResults()),
   }),
 });

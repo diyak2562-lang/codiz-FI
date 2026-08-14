@@ -58,3 +58,6 @@
 - [x] Require explicit confirmation before locking the complete competition result
 - [x] Persist the final competition-submitted status and display it in the Admin leaderboard
 - [x] Verified final competition submission persists once, returns a 409 conflict on repeat submission, and exposes only locked results publicly
+- [x] Add a persistent Admin-only toggle to publish or hide the public leaderboard
+- [x] Return a participant-safe hidden state when public leaderboard publication is disabled
+- [x] Verified Admin results remain available while the participant leaderboard returns only a hidden-state response

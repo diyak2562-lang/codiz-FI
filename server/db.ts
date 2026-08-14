@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { competitionResults, InsertCompetitionResult, InsertUser, users } from "../drizzle/schema";
+import { competitionResults, eventSettings, InsertCompetitionResult, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 import { FINAL_COMPETITION_STATUS, rankFinalCompetitionResults } from "./competition";
 
@@ -155,4 +155,28 @@ export async function getPublicCompetitionLeaderboard() {
       codingScore: result.codingScore,
       roundStatus: result.roundStatus,
     }));
+}
+
+export async function getEventSettings() {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("The settings database is unavailable. Please try again shortly.");
+  }
+
+  const settings = await db.select().from(eventSettings).where(eq(eventSettings.id, 1)).limit(1);
+  return settings[0] ?? { id: 1, publicLeaderboardPublished: false, updatedAt: new Date(0) };
+}
+
+export async function setPublicLeaderboardPublished(publicLeaderboardPublished: boolean) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("The settings database is unavailable. Please try again shortly.");
+  }
+
+  await db
+    .insert(eventSettings)
+    .values({ id: 1, publicLeaderboardPublished })
+    .onDuplicateKeyUpdate({ set: { publicLeaderboardPublished } });
+
+  return getEventSettings();
 }

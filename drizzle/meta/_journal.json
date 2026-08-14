@@ -8,6 +8,13 @@
       "when": 1786630991110,
       "tag": "0000_short_molly_hayes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1786720683338,
+      "tag": "0001_optimal_hedge_knight",
+      "breakpoints": true
     }
   ]
 }

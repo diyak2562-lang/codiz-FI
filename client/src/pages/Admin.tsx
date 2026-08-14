@@ -39,6 +39,7 @@ import {
   Upload,
   Lock,
   Trophy,
+  RotateCcw,
 } from "lucide-react";
 
 interface Mcq {
@@ -93,6 +94,13 @@ export default function Admin() {
       toast.success(settings.publicLeaderboardPublished ? "Public leaderboard published." : "Public leaderboard hidden from participants.");
     },
     onError: () => toast.error("Could not update leaderboard visibility. Please try again."),
+  });
+  const reopenSubmissionMutation = trpc.competition.reopenFinalSubmission.useMutation({
+    onSuccess: () => {
+      finalResultsQuery.refetch();
+      toast.success("Submission reopened. The participant can edit and submit again.");
+    },
+    onError: (error) => toast.error(error.message || "Could not reopen this submission."),
   });
 
   if (isAdminAuthLoading) {
@@ -166,6 +174,8 @@ export default function Admin() {
               results={(finalResultsQuery.data ?? []) as FinalCompetitionResult[]}
               isLoading={finalResultsQuery.isLoading}
               error={finalResultsQuery.error?.message}
+              reopeningId={reopenSubmissionMutation.isPending ? reopenSubmissionMutation.variables?.resultId : undefined}
+              onReopen={(resultId) => reopenSubmissionMutation.mutate({ resultId })}
             />
           </TabsContent>
 
@@ -192,7 +202,7 @@ export default function Admin() {
   );
 }
 
-function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetitionResult[]; isLoading: boolean; error?: string }) {
+function ParticipantsTab({ results, isLoading, error, reopeningId, onReopen }: { results: FinalCompetitionResult[]; isLoading: boolean; error?: string; reopeningId?: number; onReopen: (resultId: number) => void }) {
 
   return (
     <div>
@@ -233,7 +243,17 @@ function ParticipantsTab({ results, isLoading, error }: { results: FinalCompetit
                   <td className="px-5 py-3 text-sm font-mono">{result.solvedProblems}/{result.totalProblems}</td>
                   <td className="px-5 py-3 text-sm font-mono text-amber">{result.codingScore} pts</td>
                   <td className="px-5 py-3 text-sm font-mono whitespace-nowrap">{formatDuration(Number(result.durationSeconds))}</td>
-                  <td className="px-5 py-3"><span className="px-2 py-1 rounded-full text-xs font-medium border bg-cyan/10 text-cyan border-cyan/20">{result.roundStatus}</span></td>
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-2 min-w-[150px]">
+                      <span className="px-2 py-1 rounded-full text-xs font-medium border bg-cyan/10 text-cyan border-cyan/20">{result.roundStatus}</span>
+                      {result.roundStatus === "Competition submitted" && (
+                        <Button size="sm" variant="outline" disabled={reopeningId === result.id} onClick={() => onReopen(result.id)} className="gap-1 border-amber/35 px-2 text-amber hover:bg-amber/10 hover:text-amber">
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          {reopeningId === result.id ? "…" : "Reopen"}
+                        </Button>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(result.submittedAt).toLocaleString()}</td>
                 </tr>
               ))}

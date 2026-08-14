@@ -3,8 +3,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getPublicCompetitionLeaderboard, setPublicLeaderboardPublished, upsertFinalCompetitionResult } from "./db";
-import { buildPublicLeaderboardResponse, CODING_ROUND_COMPLETED_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, summarizeFinalCodingRound } from "./competition";
+import { getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getPublicCompetitionLeaderboard, reopenCompetitionResult, setPublicLeaderboardPublished, upsertFinalCompetitionResult } from "./db";
+import { buildPublicLeaderboardResponse, CODING_ROUND_COMPLETED_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, REOPENED_BY_ADMIN_STATUS, summarizeFinalCodingRound } from "./competition";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 
 const finalCodingSubmissionSchema = z.object({
@@ -82,6 +82,22 @@ export const appRouter = router({
         ...summary,
       });
       return { success: true, ...summary } as const;
+    }),
+    getSubmissionState: publicProcedure.input(z.object({
+      participantId: z.string().trim().min(1).max(96),
+      participantEmail: z.string().trim().email().max(320),
+    })).query(async ({ input }) => {
+      const result = await getCompetitionResultByEmail(input.participantEmail.toLowerCase());
+      if (!result || result.participantId !== input.participantId) return { roundStatus: null };
+      return { roundStatus: result.roundStatus };
+    }),
+    reopenFinalSubmission: adminProcedure.input(z.object({ resultId: z.number().int().positive() })).mutation(async ({ input }) => {
+      const result = await reopenCompetitionResult(input.resultId);
+      if (!result) throw new TRPCError({ code: "NOT_FOUND", message: "The participant result was not found." });
+      if (result.roundStatus !== REOPENED_BY_ADMIN_STATUS) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Only a locked competition submission can be reopened." });
+      }
+      return result;
     }),
     getLeaderboardSettings: adminProcedure.query(async () => getEventSettings()),
     setLeaderboardPublished: adminProcedure.input(z.object({ isPublished: z.boolean() })).mutation(async ({ input }) => setPublicLeaderboardPublished(input.isPublished)),

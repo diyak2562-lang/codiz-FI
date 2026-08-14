@@ -65,3 +65,8 @@
 - [x] Make Final Submit Competition available during the active coding round, even after only one submitted problem
 - [x] Allow early final submission to lock the participant’s current MCQ and coding scores without requiring coding-round completion
 - [x] Verified early final submission with one coding problem persists the current result and rejects repeat changes with a 409 lock response
+- [x] Add coding-round draft autosave with a visible saving/saved status indicator
+- [x] Persist coding drafts per participant so a refresh does not lose in-progress work
+- [x] Add an Admin-only action to reopen a locked competition submission
+- [x] Record and display reopen status so organizers can distinguish locked and reopened results
+- [x] Verified a reopened participant can update and submit their final result again; final state relocks after resubmission

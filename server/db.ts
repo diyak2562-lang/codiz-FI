@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { competitionResults, eventSettings, InsertCompetitionResult, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
-import { FINAL_COMPETITION_STATUS, rankFinalCompetitionResults } from "./competition";
+import { canReopenCompetitionSubmission, FINAL_COMPETITION_STATUS, rankFinalCompetitionResults, REOPENED_BY_ADMIN_STATUS } from "./competition";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -141,6 +141,25 @@ export async function getCompetitionResultByEmail(participantEmail: string) {
     .limit(1);
 
   return records[0];
+}
+
+export async function reopenCompetitionResult(resultId: number) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("The results database is unavailable. Please try again shortly.");
+  }
+
+  const records = await db.select().from(competitionResults).where(eq(competitionResults.id, resultId)).limit(1);
+  const result = records[0];
+  if (!result) return null;
+  if (!canReopenCompetitionSubmission(result.roundStatus)) return result;
+
+  await db
+    .update(competitionResults)
+    .set({ roundStatus: REOPENED_BY_ADMIN_STATUS })
+    .where(eq(competitionResults.id, resultId));
+
+  return { ...result, roundStatus: REOPENED_BY_ADMIN_STATUS };
 }
 
 /** Returns the public-safe shape used by the participant leaderboard. */

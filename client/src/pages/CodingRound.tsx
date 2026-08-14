@@ -4,7 +4,7 @@
  * output console, Run/Submit per-problem, coding-round completion, and a separate final competition submission.
  * Locked/unauthorized states render as arena gates with HUD data.
  */
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useAuth, getStoredProblems, getStoredMcqs } from "@/contexts/AuthContext";
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
@@ -48,6 +48,7 @@ import {
   Zap,
   Moon,
   Sun,
+  Save,
 } from "lucide-react";
 
 interface Problem {
@@ -68,6 +69,25 @@ interface Submission {
   output: string;
   points: number;
   time: string;
+}
+
+interface CodingDraft {
+  selectedLang: string;
+  currentProblem: number;
+  code: string;
+  inputValue: string;
+  submissions: Submission[];
+  savedAt: number;
+}
+
+function getCodingDraft(participantId?: string): CodingDraft | null {
+  if (!participantId) return null;
+  try {
+    const rawDraft = localStorage.getItem(`codiz_coding_draft_${participantId}`);
+    return rawDraft ? JSON.parse(rawDraft) as CodingDraft : null;
+  } catch {
+    return null;
+  }
 }
 
 const LANGUAGES = ["C", "C++", "Python", "Java"];
@@ -191,25 +211,34 @@ const CODING_TIME = 3600;
 
 export default function CodingRound() {
   const { currentUser, updateScore } = useAuth();
+  const initialDraft = getCodingDraft(currentUser?.id);
   const completeCodingMutation = trpc.competition.completeCodingRound.useMutation();
   const submitFinalMutation = trpc.competition.submitFinal.useMutation();
   const [allProblems] = useState<Problem[]>(() => getStoredProblems() as Problem[]);
-  const [selectedLang, setSelectedLang] = useState("Python");
-  const [currentProblem, setCurrentProblem] = useState(0);
-  const [code, setCode] = useState("");
+  const [selectedLang, setSelectedLang] = useState(() => initialDraft?.selectedLang ?? "Python");
+  const [currentProblem, setCurrentProblem] = useState(() => initialDraft?.currentProblem ?? 0);
+  const [code, setCode] = useState(() => initialDraft?.code ?? "");
   const [output, setOutput] = useState("");
   const [showOutput, setShowOutput] = useState(false);
-  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [submissions, setSubmissions] = useState<Submission[]>(() => initialDraft?.submissions ?? []);
   const [roundCompleted, setRoundCompleted] = useState(() => currentUser?.status === "Coding round completed" || currentUser?.status === "Competition submitted");
   const [timeLeft, setTimeLeft] = useState(CODING_TIME);
   const [isRunning, setIsRunning] = useState(false);
-  const [inputValue, setInputValue] = useState("");
+  const [inputValue, setInputValue] = useState(() => initialDraft?.inputValue ?? "");
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [isCompletingCoding, setIsCompletingCoding] = useState(false);
   const [isFinalizingCompetition, setIsFinalizingCompetition] = useState(false);
   const [showFinalCompetitionDialog, setShowFinalCompetitionDialog] = useState(false);
   const [editorTheme, setEditorTheme] = useState<"dark" | "light">("dark");
+  const [draftStatus, setDraftStatus] = useState<"Saving…" | "Saved locally">("Saved locally");
+  const [draftSavedAt, setDraftSavedAt] = useState<number | null>(initialDraft?.savedAt ?? null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const participantIdentity = useMemo(() => currentUser ? { participantId: currentUser.id, participantEmail: currentUser.email } : null, [currentUser?.id, currentUser?.email]);
+  const submissionStateQuery = trpc.competition.getSubmissionState.useQuery(participantIdentity ?? { participantId: "unavailable", participantEmail: "unavailable@example.invalid" }, {
+    enabled: Boolean(participantIdentity && currentUser?.status === "Competition submitted"),
+    refetchInterval: 5_000,
+    refetchOnWindowFocus: true,
+  });
 
   const problems = allProblems.filter(
     (p) => p.year === "All" || p.year === currentUser?.year
@@ -223,6 +252,26 @@ export default function CodingRound() {
       timerRef.current = null;
     }
   }, []);
+
+  useEffect(() => {
+    if (!currentUser || roundCompleted) return;
+    setDraftStatus("Saving…");
+    const saveTimer = window.setTimeout(() => {
+      const savedAt = Date.now();
+      const draft: CodingDraft = { selectedLang, currentProblem, code, inputValue, submissions, savedAt };
+      localStorage.setItem(`codiz_coding_draft_${currentUser.id}`, JSON.stringify(draft));
+      setDraftSavedAt(savedAt);
+      setDraftStatus("Saved locally");
+    }, 600);
+    return () => window.clearTimeout(saveTimer);
+  }, [code, currentProblem, currentUser?.id, inputValue, roundCompleted, selectedLang, submissions]);
+
+  useEffect(() => {
+    if (submissionStateQuery.data?.roundStatus !== "Reopened by organizer" || currentUser?.status !== "Competition submitted") return;
+    updateScore({ status: "Coding round started" });
+    setRoundCompleted(false);
+    toast.info("Your submission has been reopened by the organizer. You may edit and submit again.");
+  }, [currentUser?.status, submissionStateQuery.data?.roundStatus, updateScore]);
 
   useEffect(() => {
     if (currentUser && qualified && !roundCompleted) {
@@ -385,6 +434,7 @@ export default function CodingRound() {
       await submitFinalMutation.mutateAsync(payload);
       stopTimer();
       updateScore({ status: "Competition submitted" });
+      localStorage.removeItem(`codiz_coding_draft_${currentUser?.id}`);
       setShowFinalCompetitionDialog(false);
       setRoundCompleted(true);
       toast.success("Competition submitted successfully. Your final result is locked.");
@@ -613,6 +663,10 @@ export default function CodingRound() {
               }`}>
                 <Clock className="w-4 h-4" />
                 <span className="font-bold text-lg">{formatTime(timeLeft)}</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground" title={draftSavedAt ? `Saved at ${new Date(draftSavedAt).toLocaleTimeString()}` : undefined}>
+                <Save className={`w-3.5 h-3.5 ${draftStatus === "Saving…" ? "text-amber animate-pulse" : "text-success"}`} />
+                <span>{draftStatus}</span>
               </div>
             </div>
             <div className="flex flex-wrap justify-end gap-2">

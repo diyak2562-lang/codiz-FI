@@ -61,3 +61,7 @@
 - [x] Add a persistent Admin-only toggle to publish or hide the public leaderboard
 - [x] Return a participant-safe hidden state when public leaderboard publication is disabled
 - [x] Verified Admin results remain available while the participant leaderboard returns only a hidden-state response
+- [x] Documented the exact local VS Code setup, environment, database, compiler, and run steps for Codiz
+- [x] Make Final Submit Competition available during the active coding round, even after only one submitted problem
+- [x] Allow early final submission to lock the participant’s current MCQ and coding scores without requiring coding-round completion
+- [x] Verified early final submission with one coding problem persists the current result and rejects repeat changes with a 409 lock response

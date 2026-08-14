@@ -383,8 +383,10 @@ export default function CodingRound() {
     setIsFinalizingCompetition(true);
     try {
       await submitFinalMutation.mutateAsync(payload);
+      stopTimer();
       updateScore({ status: "Competition submitted" });
       setShowFinalCompetitionDialog(false);
+      setRoundCompleted(true);
       toast.success("Competition submitted successfully. Your final result is locked.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to submit the final competition result.";
@@ -613,45 +615,75 @@ export default function CodingRound() {
                 <span className="font-bold text-lg">{formatTime(timeLeft)}</span>
               </div>
             </div>
-            <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-              <AlertDialogTrigger asChild>
-                <Button className="gap-2 bg-amber text-background hover:bg-amber/80 transition-all duration-150 active:scale-[0.97]" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
-                  <Flag className="w-4 h-4" />
-                  Complete Coding Round
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="bg-card border-border">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="flex items-center gap-2">
-                    <AlertCircle className="w-5 h-5 text-amber" />
-                    Confirm Coding Round Completion
-                  </AlertDialogTitle>
-                  <AlertDialogDescription className="text-muted-foreground">
-                    Are you sure you want to complete the coding round? You can review this summary before using the separate final competition submission to lock all results.
-                    <div className="mt-3 p-3 rounded-md bg-amber/10 border border-amber/20">
-                      <p className="text-sm font-mono">
-                        Accepted: <span className="text-success font-bold">{submissions.filter((s) => s.status === "Accepted").length}</span> / {problems.length}
-                        &nbsp;&middot;&nbsp;
-                        Total Points: <span className="text-cyan font-bold">{submissions.reduce((sum, s) => sum + s.points, 0)}</span>
-                      </p>
-                    </div>
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Go Back</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={(event) => {
-                      event.preventDefault();
-                      void handleCompleteCodingRound();
-                    }}
-                    disabled={isCompletingCoding}
-                    className="bg-amber text-background hover:bg-amber/80"
-                  >
-                    {isCompletingCoding ? "Completing Coding Round..." : "Yes, Complete Coding Round"}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <div className="flex flex-wrap justify-end gap-2">
+              <AlertDialog open={showFinalCompetitionDialog} onOpenChange={setShowFinalCompetitionDialog}>
+                <AlertDialogTrigger asChild>
+                  <Button className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+                    <Send className="w-4 h-4" />
+                    Final Submit Competition
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="bg-card border-border">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="flex items-center gap-2"><AlertCircle className="w-5 h-5 text-amber" /> Submit Current Competition Result?</AlertDialogTitle>
+                    <AlertDialogDescription className="text-muted-foreground">
+                      You can submit the event now, even after completing only one coding problem. Your current MCQ score and every coding submission made so far will be locked. You cannot add or change answers afterward.
+                      <div className="mt-3 p-3 rounded-md bg-cyan/10 border border-cyan/20 text-sm font-mono">
+                        <p>Submitted coding problems: <span className="text-cyan font-bold">{submissions.length}</span> / {problems.length}</p>
+                        <p className="mt-1">Accepted: <span className="text-success font-bold">{submissions.filter((s) => s.status === "Accepted").length}</span></p>
+                        <p className="mt-1">Current coding points: <span className="text-amber font-bold">{submissions.reduce((sum, s) => sum + s.points, 0)}</span></p>
+                      </div>
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Continue Coding</AlertDialogCancel>
+                    <AlertDialogAction onClick={(event) => { event.preventDefault(); void handleFinalCompetitionSubmission(); }} disabled={isFinalizingCompetition} className="bg-cyan text-background hover:bg-cyan-dim">
+                      {isFinalizingCompetition ? "Submitting Competition..." : "Yes, Submit Everything Now"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+              <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" className="gap-2 border-amber/40 text-amber hover:bg-amber/10 hover:text-amber">
+                    <Flag className="w-4 h-4" />
+                    Complete Coding Round
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="bg-card border-border">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="flex items-center gap-2">
+                      <AlertCircle className="w-5 h-5 text-amber" />
+                      Confirm Coding Round Completion
+                    </AlertDialogTitle>
+                    <AlertDialogDescription className="text-muted-foreground">
+                      Are you sure you want to complete the coding round? You can review this summary before using the separate final competition submission to lock all results.
+                      <div className="mt-3 p-3 rounded-md bg-amber/10 border border-amber/20">
+                        <p className="text-sm font-mono">
+                          Accepted: <span className="text-success font-bold">{submissions.filter((s) => s.status === "Accepted").length}</span> / {problems.length}
+                          &nbsp;&middot;&nbsp;
+                          Total Points: <span className="text-cyan font-bold">{submissions.reduce((sum, s) => sum + s.points, 0)}</span>
+                        </p>
+                      </div>
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Go Back</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={(event) => {
+                        event.preventDefault();
+                        void handleCompleteCodingRound();
+                      }}
+                      disabled={isCompletingCoding}
+                      className="bg-amber text-background hover:bg-amber/80"
+                    >
+                      {isCompletingCoding ? "Completing Coding Round..." : "Yes, Complete Coding Round"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </div>
         </div>
 

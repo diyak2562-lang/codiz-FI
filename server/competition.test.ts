@@ -14,6 +14,14 @@ describe("summarizeFinalCodingRound", () => {
     expect(summary.submissionSummary[2].points).toBe(0);
   });
 
+  it("creates a valid result from one submitted coding problem", () => {
+    const summary = summarizeFinalCodingRound([
+      { problemId: "easy-1", language: "Python", status: "Accepted", points: 10 },
+    ]);
+
+    expect(summary).toMatchObject({ solvedProblems: 1, submittedProblemCount: 1, codingScore: 10 });
+  });
+
   it("rejects a duplicate problem in one final submission", () => {
     expect(() => summarizeFinalCodingRound([
       { problemId: "easy-1", language: "Python", status: "Accepted", points: 10 },

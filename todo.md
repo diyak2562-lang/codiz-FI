@@ -87,3 +87,7 @@
 - [x] Add organizer controls to disqualify and reinstate participant competition access
 - [x] Publish clear participant-facing rules for tab switching and copy-paste restrictions
 - [x] Verify the integrity workflow with automated tests and publish it
+- [x] Create and verify a controlled tab-switch integrity event in the organizer review queue
+- [x] Diagnose why newly registered participants are not visible to the organizer before completing a competition result
+- [x] Add an organizer-visible registration roster if the current Admin view only shows final competition results
+- [x] Verify the participant registration visibility flow and publish any necessary correction

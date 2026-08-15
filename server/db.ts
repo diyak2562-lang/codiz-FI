@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { competitionResults, eventSettings, integrityEvents, InsertCompetitionResult, InsertIntegrityEvent, InsertUser, participantIntegrityStatuses, users } from "../drizzle/schema";
+import { competitionResults, eventSettings, integrityEvents, InsertCompetitionResult, InsertIntegrityEvent, InsertParticipantRegistration, InsertUser, participantIntegrityStatuses, participantRegistrations, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 import { canReopenCompetitionSubmission, DISQUALIFIED_BY_ADMIN_STATUS, FINAL_COMPETITION_STATUS, rankFinalCompetitionResults, REOPENED_BY_ADMIN_STATUS } from "./competition";
 
@@ -88,6 +88,38 @@ export async function getUserByOpenId(openId: string) {
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+export type ParticipantRegistrationRecord = Omit<InsertParticipantRegistration, "id" | "registeredAt" | "updatedAt">;
+
+export async function upsertParticipantRegistration(registration: ParticipantRegistrationRecord) {
+  const db = await getDb();
+  if (!db) throw new Error("The participant registration database is unavailable. Please try again shortly.");
+
+  const participantEmail = registration.participantEmail.toLowerCase();
+  await db
+    .insert(participantRegistrations)
+    .values({ ...registration, participantEmail })
+    .onDuplicateKeyUpdate({
+      set: {
+        participantId: registration.participantId,
+        participantName: registration.participantName,
+        participantYear: registration.participantYear,
+      },
+    });
+
+  const records = await db
+    .select()
+    .from(participantRegistrations)
+    .where(eq(participantRegistrations.participantEmail, participantEmail))
+    .limit(1);
+  return records[0];
+}
+
+export async function getParticipantRegistrations() {
+  const db = await getDb();
+  if (!db) throw new Error("The participant registration database is unavailable. Please try again shortly.");
+  return db.select().from(participantRegistrations).orderBy(desc(participantRegistrations.registeredAt));
 }
 
 export type FinalResultRecord = Omit<InsertCompetitionResult, "id" | "createdAt" | "updatedAt" | "submittedAt">;

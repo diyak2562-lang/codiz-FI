@@ -3,9 +3,10 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { disqualifyParticipantForIntegrity, getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getIntegrityReview, getIntegrityStatusForParticipant, getPublicCompetitionLeaderboard, recordIntegrityEvent, reinstateParticipantForIntegrity, reopenCompetitionResult, setPublicLeaderboardPublished, upsertFinalCompetitionResult } from "./db";
+import { disqualifyParticipantForIntegrity, getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getIntegrityReview, getIntegrityStatusForParticipant, getParticipantRegistrations, getPublicCompetitionLeaderboard, recordIntegrityEvent, reinstateParticipantForIntegrity, reopenCompetitionResult, setPublicLeaderboardPublished, upsertFinalCompetitionResult, upsertParticipantRegistration } from "./db";
 import { buildPublicLeaderboardResponse, CODING_ROUND_COMPLETED_STATUS, DISQUALIFIED_BY_ADMIN_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, REOPENED_BY_ADMIN_STATUS, summarizeFinalCodingRound } from "./competition";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
+import { normalizeParticipantRegistration } from "./registration";
 
 const finalCodingSubmissionSchema = z.object({
   problemId: z.string().trim().min(1).max(96),
@@ -29,6 +30,13 @@ const integrityParticipantSchema = z.object({
   participantId: z.string().trim().min(1).max(96),
   participantName: z.string().trim().min(1).max(160),
   participantEmail: z.string().trim().email().max(320),
+});
+
+const participantRegistrationSchema = z.object({
+  participantId: z.string().trim().min(1).max(96),
+  participantName: z.string().trim().min(1).max(160),
+  participantEmail: z.string().trim().email().max(320),
+  participantYear: z.enum(["1st", "2nd", "3rd"]),
 });
 
 const integrityEventSchema = integrityParticipantSchema.extend({
@@ -57,6 +65,12 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+  }),
+  registration: router({
+    registerParticipant: publicProcedure.input(participantRegistrationSchema).mutation(async ({ input }) => {
+      return upsertParticipantRegistration(normalizeParticipantRegistration(input));
+    }),
+    listParticipants: adminProcedure.query(async () => getParticipantRegistrations()),
   }),
   competition: router({
     completeCodingRound: publicProcedure.input(finalCompetitionResultSchema).mutation(async ({ input }) => {

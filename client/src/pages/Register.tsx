@@ -47,13 +47,13 @@ export default function Register() {
     return null;
   }
 
-  const handleRegister = (data: {
+  const handleRegister = async (data: {
     name: string;
     email: string;
     password: string;
     year: "1st" | "2nd" | "3rd";
   }) => {
-    const result = register(data.name, data.email, data.password, data.year);
+    const result = await register(data.name, data.email, data.password, data.year);
     if (result.success) {
       toast.success(result.message);
       navigate("/dashboard");
@@ -188,7 +188,7 @@ function RegisterForm({
     email: string;
     password: string;
     year: "1st" | "2nd" | "3rd";
-  }) => void;
+  }) => void | Promise<void>;
 }) {
   const [form, setForm] = useState({
     name: "",
@@ -203,7 +203,7 @@ function RegisterForm({
       toast.error("Please fill in all fields.");
       return;
     }
-    onSubmit(form);
+    void onSubmit(form);
   };
 
   return (

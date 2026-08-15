@@ -80,6 +80,15 @@ type FinalCompetitionResult = {
   submittedAt: Date;
 };
 
+type ParticipantRegistration = {
+  id: number;
+  participantId: string;
+  participantName: string;
+  participantEmail: string;
+  participantYear: "1st" | "2nd" | "3rd";
+  registeredAt: Date;
+};
+
 export default function Admin() {
   const { currentUser, isAdminAuthLoading } = useAuth();
   const finalResultsQuery = trpc.competition.listFinalResults.useQuery(undefined, {
@@ -91,6 +100,11 @@ export default function Admin() {
     enabled: currentUser?.role === "admin",
   });
   const integrityReviewsQuery = trpc.competition.listIntegrityReview.useQuery(undefined, {
+    enabled: currentUser?.role === "admin",
+    refetchInterval: 5_000,
+    refetchOnWindowFocus: true,
+  });
+  const participantRegistrationsQuery = trpc.registration.listParticipants.useQuery(undefined, {
     enabled: currentUser?.role === "admin",
     refetchInterval: 5_000,
     refetchOnWindowFocus: true,
@@ -172,8 +186,12 @@ export default function Admin() {
           </p>
         </div>
 
-        <Tabs defaultValue="participants" className="w-full">
-          <TabsList className="grid grid-cols-5 mb-8">
+        <Tabs defaultValue="registrations" className="w-full">
+          <TabsList className="grid grid-cols-6 mb-8">
+            <TabsTrigger value="registrations">
+              <Users className="w-4 h-4 mr-2" />
+              Registrations
+            </TabsTrigger>
             <TabsTrigger value="participants">
               <Users className="w-4 h-4 mr-2" />
               Leaderboard
@@ -195,6 +213,14 @@ export default function Admin() {
               Settings
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="registrations">
+            <RegistrationsTab
+              registrations={(participantRegistrationsQuery.data ?? []) as ParticipantRegistration[]}
+              isLoading={participantRegistrationsQuery.isLoading}
+              error={participantRegistrationsQuery.error?.message}
+            />
+          </TabsContent>
 
           <TabsContent value="participants">
             <ParticipantsTab
@@ -234,6 +260,51 @@ export default function Admin() {
             />
           </TabsContent>
         </Tabs>
+      </div>
+    </div>
+  );
+}
+
+function RegistrationsTab({ registrations, isLoading, error }: { registrations: ParticipantRegistration[]; isLoading: boolean; error?: string }) {
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="font-heading font-bold text-xl">Registered Participants ({registrations.length})</h2>
+          <p className="text-xs text-muted-foreground mt-1">Every successful event-form registration appears here before the participant starts either round.</p>
+        </div>
+      </div>
+      <div className="rounded-lg bg-card border border-border arena-glow overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Name</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Email</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Year</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Registered</th>
+              </tr>
+            </thead>
+            <tbody>
+              {registrations.map((registration) => (
+                <tr key={registration.id} className="border-b border-border/30 hover:bg-accent/30 transition-colors">
+                  <td className="px-5 py-3 text-sm font-medium">{registration.participantName}</td>
+                  <td className="px-5 py-3 text-sm text-muted-foreground">{registration.participantEmail}</td>
+                  <td className="px-5 py-3 text-sm font-mono text-cyan">{registration.participantYear}</td>
+                  <td className="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(registration.registeredAt).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {isLoading && <div className="py-12 text-center"><p className="text-sm text-muted-foreground">Loading registered participants…</p></div>}
+        {!isLoading && error && <div className="py-12 text-center"><p className="text-sm text-danger">Could not load registrations: {error}</p></div>}
+        {!isLoading && !error && registrations.length === 0 && (
+          <div className="py-12 text-center">
+            <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <p className="text-sm text-muted-foreground">No participants have registered through the event form yet.</p>
+          </div>
+        )}
       </div>
     </div>
   );

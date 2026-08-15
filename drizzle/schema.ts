@@ -25,6 +25,23 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
+/**
+ * Event-facing participant registrations. These are independent of Manus OAuth
+ * accounts because participants currently sign up with the Codiz event form.
+ */
+export const participantRegistrations = mysqlTable("participantRegistrations", {
+  id: int("id").autoincrement().primaryKey(),
+  participantId: varchar("participantId", { length: 96 }).notNull().unique(),
+  participantName: varchar("participantName", { length: 160 }).notNull(),
+  participantEmail: varchar("participantEmail", { length: 320 }).notNull().unique(),
+  participantYear: mysqlEnum("participantYear", ["1st", "2nd", "3rd"]).notNull(),
+  registeredAt: timestamp("registeredAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ParticipantRegistration = typeof participantRegistrations.$inferSelect;
+export type InsertParticipantRegistration = typeof participantRegistrations.$inferInsert;
+
 export const competitionResults = mysqlTable("competitionResults", {
   id: int("id").autoincrement().primaryKey(),
   participantId: varchar("participantId", { length: 96 }).notNull(),

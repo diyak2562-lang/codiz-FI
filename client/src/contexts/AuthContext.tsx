@@ -26,7 +26,7 @@ interface AuthState {
 }
 
 interface AuthContextType extends AuthState {
-  register: (name: string, email: string, password: string, year: "1st" | "2nd" | "3rd") => { success: boolean; message: string };
+  register: (name: string, email: string, password: string, year: "1st" | "2nd" | "3rd") => Promise<{ success: boolean; message: string }>;
   login: (email: string, password: string) => { success: boolean; message: string };
   adminLogin: (username: string, password: string) => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
@@ -140,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refetchOnWindowFocus: false,
   });
   const serverLogoutMutation = trpc.auth.logout.useMutation();
+  const registerParticipantMutation = trpc.registration.registerParticipant.useMutation();
   const [users, setUsers] = useState<User[]>(() => {
     const stored = loadStored<User[]>("codiz_users", []);
     if (stored.length === 0) {
@@ -172,8 +173,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [serverUserQuery.data, serverUserQuery.isFetched]);
 
+  // Registrations created before the organizer roster was introduced lived only
+  // in the participant's browser. Upserting on their next visit safely backfills
+  // those accounts without asking them to register a second time.
+  useEffect(() => {
+    if (!currentUser || currentUser.role === "admin") return;
+    void registerParticipantMutation.mutateAsync({
+      participantId: currentUser.id,
+      participantName: currentUser.name,
+      participantEmail: currentUser.email,
+      participantYear: currentUser.year,
+    }).catch(() => {
+      // The register form presents persistence failures. This background
+      // backfill remains silent and retries on the participant's next visit.
+    });
+  }, [currentUser, registerParticipantMutation]);
+
   const register = useCallback(
-    (name: string, email: string, password: string, year: "1st" | "2nd" | "3rd") => {
+    async (name: string, email: string, password: string, year: "1st" | "2nd" | "3rd") => {
       const existing = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
       if (existing) {
         return { success: false, message: "An account with this email already exists." };
@@ -192,6 +209,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         role: "user",
         registeredAt: Date.now(),
       };
+      try {
+        await registerParticipantMutation.mutateAsync({
+          participantId: newUser.id,
+          participantName: newUser.name,
+          participantEmail: newUser.email,
+          participantYear: newUser.year,
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Could not save your registration. Please try again.";
+        return { success: false, message };
+      }
       const updatedUsers = [...users, newUser];
       setUsers(updatedUsers);
       saveStored("codiz_users", updatedUsers);
@@ -199,7 +227,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       saveStored("codiz_currentUser", newUser);
       return { success: true, message: "Registration successful! Welcome to Codiz." };
     },
-    [users]
+    [registerParticipantMutation, users]
   );
 
   const login = useCallback(

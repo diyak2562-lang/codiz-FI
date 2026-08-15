@@ -70,3 +70,7 @@
 - [x] Add an Admin-only action to reopen a locked competition submission
 - [x] Record and display reopen status so organizers can distinguish locked and reopened results
 - [x] Verified a reopened participant can update and submit their final result again; final state relocks after resubmission
+- [x] Apply Indigo and Electric Violet global design tokens across Codiz
+- [x] Update primary navigation, controls, panels, and ranking accents to the new palette
+- [x] Preserve accessible success, warning, and error colors in the coding and Admin workflows
+- [x] Verify key participant and organizer screens for contrast and visual consistency

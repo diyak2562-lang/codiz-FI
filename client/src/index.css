@@ -43,49 +43,55 @@
   --font-heading: "Space Grotesk", sans-serif;
   --font-body: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  --color-cyan: oklch(0.85 0.15 195);
-  --color-cyan-dim: oklch(0.7 0.12 195);
+  /* Brand: midnight indigo foundations with electric-violet interaction accents. */
+  --color-indigo: oklch(0.56 0.19 280);
+  --color-violet: oklch(0.73 0.2 300);
+  --color-violet-bright: oklch(0.82 0.16 310);
+  /* Legacy utility names map to the new brand palette across the app. */
+  --color-cyan: var(--color-violet);
+  --color-cyan-dim: var(--color-indigo);
+  /* Warning/status colors intentionally remain distinct from the brand palette. */
   --color-amber: oklch(0.82 0.15 75);
   --color-success: oklch(0.72 0.17 160);
   --color-danger: oklch(0.63 0.22 25);
-  --color-surface: oklch(0.2 0.02 250);
-  --color-surface-elevated: oklch(0.24 0.02 250);
+  --color-surface: oklch(0.2 0.05 285);
+  --color-surface-elevated: oklch(0.24 0.055 285);
 }
 
 :root {
-  --primary: oklch(0.85 0.15 195);
-  --primary-foreground: oklch(0.15 0.02 250);
-  --sidebar-primary: oklch(0.85 0.15 195);
-  --sidebar-primary-foreground: oklch(0.15 0.02 250);
-  --chart-1: oklch(0.85 0.15 195);
-  --chart-2: oklch(0.75 0.12 195);
-  --chart-3: oklch(0.65 0.1 195);
-  --chart-4: oklch(0.55 0.08 195);
-  --chart-5: oklch(0.45 0.06 195);
+  --primary: oklch(0.73 0.2 300);
+  --primary-foreground: oklch(0.985 0.005 300);
+  --sidebar-primary: oklch(0.73 0.2 300);
+  --sidebar-primary-foreground: oklch(0.985 0.005 300);
+  --chart-1: oklch(0.73 0.2 300);
+  --chart-2: oklch(0.64 0.2 285);
+  --chart-3: oklch(0.78 0.16 320);
+  --chart-4: oklch(0.58 0.16 270);
+  --chart-5: oklch(0.48 0.12 255);
   --radius: 0.5rem;
-  --background: oklch(0.12 0.02 250);
-  --foreground: oklch(0.92 0.01 250);
-  --card: oklch(0.18 0.02 250);
-  --card-foreground: oklch(0.92 0.01 250);
-  --popover: oklch(0.18 0.02 250);
-  --popover-foreground: oklch(0.92 0.01 250);
-  --secondary: oklch(0.2 0.02 250);
-  --secondary-foreground: oklch(0.8 0.01 250);
-  --muted: oklch(0.22 0.02 250);
-  --muted-foreground: oklch(0.65 0.02 250);
-  --accent: oklch(0.24 0.02 250);
-  --accent-foreground: oklch(0.92 0.01 250);
+  --background: oklch(0.12 0.045 285);
+  --foreground: oklch(0.94 0.018 295);
+  --card: oklch(0.18 0.055 285);
+  --card-foreground: oklch(0.94 0.018 295);
+  --popover: oklch(0.18 0.055 285);
+  --popover-foreground: oklch(0.94 0.018 295);
+  --secondary: oklch(0.21 0.06 282);
+  --secondary-foreground: oklch(0.84 0.035 295);
+  --muted: oklch(0.23 0.055 285);
+  --muted-foreground: oklch(0.69 0.035 290);
+  --accent: oklch(0.27 0.075 286);
+  --accent-foreground: oklch(0.94 0.018 295);
   --destructive: oklch(0.63 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.3 0.02 250);
-  --input: oklch(0.25 0.02 250);
-  --ring: oklch(0.85 0.15 195);
-  --sidebar: oklch(0.14 0.02 250);
-  --sidebar-foreground: oklch(0.92 0.01 250);
-  --sidebar-accent: oklch(0.24 0.02 250);
-  --sidebar-accent-foreground: oklch(0.92 0.01 250);
-  --sidebar-border: oklch(0.3 0.02 250);
-  --sidebar-ring: oklch(0.85 0.15 195);
+  --border: oklch(0.32 0.065 285);
+  --input: oklch(0.25 0.065 285);
+  --ring: oklch(0.73 0.2 300);
+  --sidebar: oklch(0.145 0.055 285);
+  --sidebar-foreground: oklch(0.94 0.018 295);
+  --sidebar-accent: oklch(0.27 0.075 286);
+  --sidebar-accent-foreground: oklch(0.94 0.018 295);
+  --sidebar-border: oklch(0.32 0.065 285);
+  --sidebar-ring: oklch(0.73 0.2 300);
 }
 
 @layer base {
@@ -94,6 +100,9 @@
   }
   body {
     @apply bg-background text-foreground font-body;
+    background-image:
+      radial-gradient(circle at 12% -10%, oklch(0.44 0.16 285 / 0.22), transparent 32rem),
+      radial-gradient(circle at 92% 8%, oklch(0.43 0.17 310 / 0.16), transparent 28rem);
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
@@ -145,11 +154,11 @@
   }
 
   .arena-glow {
-    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.15), 0 0 20px rgba(34, 211, 238, 0.05);
+    box-shadow: 0 0 0 1px oklch(0.73 0.2 300 / 0.2), 0 0 22px oklch(0.62 0.2 285 / 0.09);
   }
 
   .arena-glow-strong {
-    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.3), 0 0 30px rgba(34, 211, 238, 0.1);
+    box-shadow: 0 0 0 1px oklch(0.73 0.2 300 / 0.38), 0 0 32px oklch(0.62 0.2 285 / 0.16);
   }
 
   .code-font {

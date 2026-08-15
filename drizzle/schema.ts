@@ -50,6 +50,44 @@ export const competitionResults = mysqlTable("competitionResults", {
 export type CompetitionResult = typeof competitionResults.$inferSelect;
 export type InsertCompetitionResult = typeof competitionResults.$inferInsert;
 
+/** Participant-originated integrity signals recorded during active competition rounds. */
+export const integrityEvents = mysqlTable("integrityEvents", {
+  id: int("id").autoincrement().primaryKey(),
+  participantId: varchar("participantId", { length: 96 }).notNull(),
+  participantName: varchar("participantName", { length: 160 }).notNull(),
+  participantEmail: varchar("participantEmail", { length: 320 }).notNull(),
+  round: mysqlEnum("round", ["MCQ", "Coding"]).notNull(),
+  eventType: mysqlEnum("eventType", [
+    "tab_hidden",
+    "window_blur",
+    "fullscreen_exit",
+    "copy_blocked",
+    "cut_blocked",
+    "paste_blocked",
+    "selection_blocked",
+    "context_menu_blocked",
+  ]).notNull(),
+  recordedAt: timestamp("recordedAt").defaultNow().notNull(),
+});
+
+export type IntegrityEvent = typeof integrityEvents.$inferSelect;
+export type InsertIntegrityEvent = typeof integrityEvents.$inferInsert;
+
+/** Organizer-controlled access status that applies before or after a final result exists. */
+export const participantIntegrityStatuses = mysqlTable("participantIntegrityStatuses", {
+  id: int("id").autoincrement().primaryKey(),
+  participantId: varchar("participantId", { length: 96 }).notNull(),
+  participantName: varchar("participantName", { length: 160 }).notNull(),
+  participantEmail: varchar("participantEmail", { length: 320 }).notNull().unique(),
+  isDisqualified: boolean("isDisqualified").notNull().default(false),
+  disqualificationReason: text("disqualificationReason"),
+  disqualifiedAt: timestamp("disqualifiedAt"),
+  reinstatedAt: timestamp("reinstatedAt"),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ParticipantIntegrityStatus = typeof participantIntegrityStatuses.$inferSelect;
+
 /** A singleton record for organizer-controlled event visibility settings. */
 export const eventSettings = mysqlTable("eventSettings", {
   id: int("id").primaryKey().default(1),

@@ -27,6 +27,7 @@ import {
   SelectValue as SelectValueRadix,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { IntegrityTab, type IntegrityReview } from "@/components/IntegrityTab";
 import { toast } from "sonner";
 import {
   Shield,
@@ -40,6 +41,7 @@ import {
   Lock,
   Trophy,
   RotateCcw,
+  ShieldAlert,
 } from "lucide-react";
 
 interface Mcq {
@@ -88,6 +90,11 @@ export default function Admin() {
   const leaderboardSettingsQuery = trpc.competition.getLeaderboardSettings.useQuery(undefined, {
     enabled: currentUser?.role === "admin",
   });
+  const integrityReviewsQuery = trpc.competition.listIntegrityReview.useQuery(undefined, {
+    enabled: currentUser?.role === "admin",
+    refetchInterval: 5_000,
+    refetchOnWindowFocus: true,
+  });
   const setLeaderboardPublishedMutation = trpc.competition.setLeaderboardPublished.useMutation({
     onSuccess: (settings) => {
       leaderboardSettingsQuery.refetch();
@@ -101,6 +108,22 @@ export default function Admin() {
       toast.success("Submission reopened. The participant can edit and submit again.");
     },
     onError: (error) => toast.error(error.message || "Could not reopen this submission."),
+  });
+  const disqualifyParticipantMutation = trpc.competition.disqualifyParticipant.useMutation({
+    onSuccess: () => {
+      void integrityReviewsQuery.refetch();
+      void finalResultsQuery.refetch();
+      toast.success("Participant access paused and result excluded from the public leaderboard.");
+    },
+    onError: (error) => toast.error(error.message || "Could not pause participant access."),
+  });
+  const reinstateParticipantMutation = trpc.competition.reinstateParticipant.useMutation({
+    onSuccess: () => {
+      void integrityReviewsQuery.refetch();
+      void finalResultsQuery.refetch();
+      toast.success("Participant access restored. Their competition session can continue.");
+    },
+    onError: (error) => toast.error(error.message || "Could not restore participant access."),
   });
 
   if (isAdminAuthLoading) {
@@ -150,7 +173,7 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="participants" className="w-full">
-          <TabsList className="grid grid-cols-4 mb-8">
+          <TabsList className="grid grid-cols-5 mb-8">
             <TabsTrigger value="participants">
               <Users className="w-4 h-4 mr-2" />
               Leaderboard
@@ -162,6 +185,10 @@ export default function Admin() {
             <TabsTrigger value="problems">
               <Code2 className="w-4 h-4 mr-2" />
               Problems
+            </TabsTrigger>
+            <TabsTrigger value="integrity">
+              <ShieldAlert className="w-4 h-4 mr-2" />
+              Integrity
             </TabsTrigger>
             <TabsTrigger value="settings">
               <Shield className="w-4 h-4 mr-2" />
@@ -185,6 +212,16 @@ export default function Admin() {
 
           <TabsContent value="problems">
             <ProblemsTab />
+          </TabsContent>
+
+          <TabsContent value="integrity">
+            <IntegrityTab
+              reviews={(integrityReviewsQuery.data ?? []) as IntegrityReview[]}
+              isLoading={integrityReviewsQuery.isLoading}
+              isUpdating={disqualifyParticipantMutation.isPending || reinstateParticipantMutation.isPending}
+              onDisqualify={(participant, reason) => disqualifyParticipantMutation.mutate({ ...participant, reason })}
+              onReinstate={(participant) => reinstateParticipantMutation.mutate(participant)}
+            />
           </TabsContent>
 
           <TabsContent value="settings">

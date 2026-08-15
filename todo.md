@@ -80,3 +80,10 @@
 - [x] Make the public Codiz URL open on the participant-facing homepage even when an admin session exists
 - [x] Verify the Admin panel remains accessible only through its protected route and navigation entry
 - [x] Publish the corrected public entry behavior
+- [x] Add server-persisted integrity events for participant tab/focus changes and restricted input attempts
+- [x] Block copy, cut, paste, selection, and context-menu actions during active MCQ and coding rounds
+- [x] Show a clear participant warning when a monitored integrity event is recorded
+- [x] Add organizer integrity review with event timelines and counts
+- [x] Add organizer controls to disqualify and reinstate participant competition access
+- [x] Publish clear participant-facing rules for tab switching and copy-paste restrictions
+- [x] Verify the integrity workflow with automated tests and publish it

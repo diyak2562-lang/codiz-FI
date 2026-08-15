@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { competitionResults, eventSettings, InsertCompetitionResult, InsertUser, users } from "../drizzle/schema";
+import { competitionResults, eventSettings, integrityEvents, InsertCompetitionResult, InsertIntegrityEvent, InsertUser, participantIntegrityStatuses, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
-import { canReopenCompetitionSubmission, FINAL_COMPETITION_STATUS, rankFinalCompetitionResults, REOPENED_BY_ADMIN_STATUS } from "./competition";
+import { canReopenCompetitionSubmission, DISQUALIFIED_BY_ADMIN_STATUS, FINAL_COMPETITION_STATUS, rankFinalCompetitionResults, REOPENED_BY_ADMIN_STATUS } from "./competition";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -141,6 +141,161 @@ export async function getCompetitionResultByEmail(participantEmail: string) {
     .limit(1);
 
   return records[0];
+}
+
+export type IntegrityParticipantIdentity = {
+  participantId: string;
+  participantName: string;
+  participantEmail: string;
+};
+
+export type IntegrityEventRecord = Omit<InsertIntegrityEvent, "id" | "recordedAt">;
+
+export async function recordIntegrityEvent(event: IntegrityEventRecord) {
+  const db = await getDb();
+  if (!db) throw new Error("The integrity database is unavailable. Please try again shortly.");
+
+  const participantEmail = event.participantEmail.toLowerCase();
+  await db.insert(integrityEvents).values({ ...event, participantEmail });
+  return getIntegrityStatusForParticipant(participantEmail);
+}
+
+export async function getIntegrityStatusForParticipant(participantEmail: string) {
+  const db = await getDb();
+  if (!db) throw new Error("The integrity database is unavailable. Please try again shortly.");
+
+  const records = await db
+    .select()
+    .from(participantIntegrityStatuses)
+    .where(eq(participantIntegrityStatuses.participantEmail, participantEmail.toLowerCase()))
+    .limit(1);
+
+  return records[0] ?? null;
+}
+
+export async function getIntegrityReview() {
+  const db = await getDb();
+  if (!db) throw new Error("The integrity database is unavailable. Please try again shortly.");
+
+  const [events, statuses] = await Promise.all([
+    db.select().from(integrityEvents).orderBy(desc(integrityEvents.recordedAt)),
+    db.select().from(participantIntegrityStatuses),
+  ]);
+
+  const reviews = new Map<string, {
+    participantId: string;
+    participantName: string;
+    participantEmail: string;
+    isDisqualified: boolean;
+    disqualificationReason: string | null;
+    disqualifiedAt: Date | null;
+    reinstatedAt: Date | null;
+    events: typeof events;
+  }>();
+
+  for (const status of statuses) {
+    reviews.set(status.participantEmail, {
+      participantId: status.participantId,
+      participantName: status.participantName,
+      participantEmail: status.participantEmail,
+      isDisqualified: status.isDisqualified,
+      disqualificationReason: status.disqualificationReason,
+      disqualifiedAt: status.disqualifiedAt,
+      reinstatedAt: status.reinstatedAt,
+      events: [],
+    });
+  }
+
+  for (const event of events) {
+    const key = event.participantEmail;
+    const review = reviews.get(key) ?? {
+      participantId: event.participantId,
+      participantName: event.participantName,
+      participantEmail: event.participantEmail,
+      isDisqualified: false,
+      disqualificationReason: null,
+      disqualifiedAt: null,
+      reinstatedAt: null,
+      events: [],
+    };
+    review.events.push(event);
+    reviews.set(key, review);
+  }
+
+  return Array.from(reviews.values()).sort((first, second) => {
+    if (first.isDisqualified !== second.isDisqualified) return first.isDisqualified ? -1 : 1;
+    return (second.events[0]?.recordedAt?.getTime() ?? 0) - (first.events[0]?.recordedAt?.getTime() ?? 0);
+  });
+}
+
+export async function disqualifyParticipantForIntegrity(participant: IntegrityParticipantIdentity, reason?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("The integrity database is unavailable. Please try again shortly.");
+
+  const participantEmail = participant.participantEmail.toLowerCase();
+  const now = new Date();
+  await db
+    .insert(participantIntegrityStatuses)
+    .values({
+      ...participant,
+      participantEmail,
+      isDisqualified: true,
+      disqualificationReason: reason?.trim() || "Organizer review",
+      disqualifiedAt: now,
+      reinstatedAt: null,
+    })
+    .onDuplicateKeyUpdate({
+      set: {
+        participantId: participant.participantId,
+        participantName: participant.participantName,
+        isDisqualified: true,
+        disqualificationReason: reason?.trim() || "Organizer review",
+        disqualifiedAt: now,
+        reinstatedAt: null,
+      },
+    });
+
+  await db
+    .update(competitionResults)
+    .set({ roundStatus: DISQUALIFIED_BY_ADMIN_STATUS })
+    .where(eq(competitionResults.participantEmail, participantEmail));
+
+  return getIntegrityStatusForParticipant(participantEmail);
+}
+
+export async function reinstateParticipantForIntegrity(participant: IntegrityParticipantIdentity) {
+  const db = await getDb();
+  if (!db) throw new Error("The integrity database is unavailable. Please try again shortly.");
+
+  const participantEmail = participant.participantEmail.toLowerCase();
+  const now = new Date();
+  await db
+    .insert(participantIntegrityStatuses)
+    .values({
+      ...participant,
+      participantEmail,
+      isDisqualified: false,
+      reinstatedAt: now,
+    })
+    .onDuplicateKeyUpdate({
+      set: {
+        participantId: participant.participantId,
+        participantName: participant.participantName,
+        isDisqualified: false,
+        disqualificationReason: null,
+        reinstatedAt: now,
+      },
+    });
+
+  await db
+    .update(competitionResults)
+    .set({ roundStatus: REOPENED_BY_ADMIN_STATUS })
+    .where(and(
+      eq(competitionResults.participantEmail, participantEmail),
+      eq(competitionResults.roundStatus, DISQUALIFIED_BY_ADMIN_STATUS),
+    ));
+
+  return getIntegrityStatusForParticipant(participantEmail);
 }
 
 export async function reopenCompetitionResult(resultId: number) {

@@ -7,6 +7,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useAuth, getStoredProblems, getStoredMcqs } from "@/contexts/AuthContext";
 import { trpc } from "@/lib/trpc";
+import { useIntegrityMonitor } from "@/hooks/useIntegrityMonitor";
 import { Link } from "wouter";
 import Editor from "@monaco-editor/react";
 import { Button } from "@/components/ui/button";
@@ -245,6 +246,16 @@ export default function CodingRound() {
   );
 
   const qualified = (currentUser?.quizScore ?? 0) >= 15;
+  const integrityParticipant = useMemo(() => currentUser ? {
+    participantId: currentUser.id,
+    participantName: currentUser.name,
+    participantEmail: currentUser.email,
+  } : null, [currentUser?.email, currentUser?.id, currentUser?.name]);
+  const integrity = useIntegrityMonitor({
+    participant: integrityParticipant,
+    round: "Coding",
+    active: Boolean(currentUser && qualified && !roundCompleted),
+  });
 
   const stopTimer = useCallback(() => {
     if (timerRef.current) {
@@ -274,7 +285,7 @@ export default function CodingRound() {
   }, [currentUser?.status, submissionStateQuery.data?.roundStatus, updateScore]);
 
   useEffect(() => {
-    if (currentUser && qualified && !roundCompleted) {
+    if (currentUser && qualified && !roundCompleted && !integrity.isDisqualified) {
       timerRef.current = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
@@ -287,7 +298,7 @@ export default function CodingRound() {
       }, 1000);
     }
     return () => stopTimer();
-  }, [currentUser, qualified, roundCompleted, stopTimer]);
+  }, [currentUser, qualified, roundCompleted, stopTimer, integrity.isDisqualified]);
 
   useEffect(() => {
     if (problems.length > 0 && currentProblem < problems.length) {
@@ -547,6 +558,27 @@ export default function CodingRound() {
     );
   }
 
+  if (integrity.isDisqualified) {
+    return (
+      <div className="flex-1 py-12">
+        <div className="container max-w-3xl">
+          <div className="p-8 rounded-lg border border-danger/35 bg-danger/10 text-center">
+            <Lock className="w-16 h-16 text-danger mx-auto mb-4" />
+            <h1 className="text-3xl font-heading font-bold mb-3">Competition Access Paused</h1>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              The organizer has paused your competition access for an integrity review. Please contact the event organizer. You may continue only after they reinstate you.
+            </p>
+            {integrity.disqualificationReason && (
+              <p className="mt-5 rounded-md border border-danger/30 bg-background/40 px-4 py-3 text-sm text-danger">
+                Organizer note: {integrity.disqualificationReason}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Round completed
   if (roundCompleted) {
     const acceptedCount = submissions.filter((s) => s.status === "Accepted").length;
@@ -644,12 +676,21 @@ export default function CodingRound() {
     );
   }
 
-  const problem = problems[currentProblem];
+const problem = problems[currentProblem];
 
-  return (
-    <div className="flex-1 py-8">
-      <div className="container max-w-7xl">
-        <div className="mb-6">
+return (
+<div className="flex-1 py-8">
+<div className="container max-w-7xl">
+        {integrity.lastWarning && (
+          <div className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{integrity.lastWarning}</span>
+            </div>
+            <button onClick={integrity.clearWarning} className="font-mono text-xs underline underline-offset-2">Dismiss</button>
+          </div>
+        )}
+<div className="mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div>

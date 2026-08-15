@@ -5,6 +5,7 @@
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth, getStoredMcqs } from "@/contexts/AuthContext";
+import { useIntegrityMonitor } from "@/hooks/useIntegrityMonitor";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,6 +59,16 @@ export default function QuizRound() {
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [timeLeft, setTimeLeft] = useState(QUIZ_TIME);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const integrityParticipant = currentUser ? {
+    participantId: currentUser.id,
+    participantName: currentUser.name,
+    participantEmail: currentUser.email,
+  } : null;
+  const integrity = useIntegrityMonitor({
+    participant: integrityParticipant,
+    round: "MCQ",
+    active: Boolean(currentUser && quizStarted && !quizFinished),
+  });
 
   // Filter MCQs by user's year
   const mcqs = allMcqs.filter(
@@ -72,7 +83,7 @@ export default function QuizRound() {
   }, []);
 
   useEffect(() => {
-    if (quizStarted && !quizFinished) {
+    if (quizStarted && !quizFinished && !integrity.isDisqualified) {
       timerRef.current = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
@@ -85,7 +96,7 @@ export default function QuizRound() {
       }, 1000);
     }
     return () => stopTimer();
-  }, [quizStarted, quizFinished, stopTimer]);
+  }, [quizStarted, quizFinished, stopTimer, integrity.isDisqualified]);
 
   const handleStart = () => {
     if (!currentUser) {
@@ -238,6 +249,27 @@ export default function QuizRound() {
     );
   }
 
+  if (integrity.isDisqualified) {
+    return (
+      <div className="flex-1 py-12">
+        <div className="container max-w-3xl">
+          <div className="p-8 rounded-lg border border-danger/35 bg-danger/10 text-center">
+            <Lock className="w-16 h-16 text-danger mx-auto mb-4" />
+            <h1 className="text-3xl font-heading font-bold mb-3">Competition Access Paused</h1>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              The organizer has paused your competition access for an integrity review. Please contact the event organizer to request reinstatement.
+            </p>
+            {integrity.disqualificationReason && (
+              <p className="mt-5 rounded-md border border-danger/30 bg-background/40 px-4 py-3 text-sm text-danger">
+                Organizer note: {integrity.disqualificationReason}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (quizFinished) {
     let score = 0;
     let totalPossible = 0;
@@ -303,6 +335,15 @@ export default function QuizRound() {
   return (
     <div className="flex-1 py-8">
       <div className="container max-w-5xl">
+        {integrity.lastWarning && (
+          <div className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{integrity.lastWarning}</span>
+            </div>
+            <button onClick={integrity.clearWarning} className="font-mono text-xs underline underline-offset-2">Dismiss</button>
+          </div>
+        )}
         <div className="grid lg:grid-cols-[1fr,280px] gap-6">
           {/* Question Panel */}
           <div className="rounded-lg bg-card border border-border arena-glow p-6">

@@ -28,6 +28,8 @@ export default function Rules() {
             <RuleItem text="Participants must register with their college email and select their academic year." />
             <RuleItem text="No collaboration or discussion with other participants during the rounds." />
             <RuleItem text="Internet usage for searching answers is not permitted during the MCQ round." />
+            <RuleItem text="During an active round, tab changes, loss of window focus, and attempts to copy, cut, paste, select text, or open the context menu are blocked and recorded for organizer review." />
+            <RuleItem text="The organizer reviews recorded integrity events and may pause competition access. If an event was accidental, the organizer may reinstate the participant." />
             <RuleItem text="All submissions are final. You cannot change your answers after the timer ends." />
           </div>
         </div>

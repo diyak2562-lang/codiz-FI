@@ -3,8 +3,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getPublicCompetitionLeaderboard, reopenCompetitionResult, setPublicLeaderboardPublished, upsertFinalCompetitionResult } from "./db";
-import { buildPublicLeaderboardResponse, CODING_ROUND_COMPLETED_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, REOPENED_BY_ADMIN_STATUS, summarizeFinalCodingRound } from "./competition";
+import { disqualifyParticipantForIntegrity, getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getIntegrityReview, getIntegrityStatusForParticipant, getPublicCompetitionLeaderboard, recordIntegrityEvent, reinstateParticipantForIntegrity, reopenCompetitionResult, setPublicLeaderboardPublished, upsertFinalCompetitionResult } from "./db";
+import { buildPublicLeaderboardResponse, CODING_ROUND_COMPLETED_STATUS, DISQUALIFIED_BY_ADMIN_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, REOPENED_BY_ADMIN_STATUS, summarizeFinalCodingRound } from "./competition";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 
 const finalCodingSubmissionSchema = z.object({
@@ -25,6 +25,26 @@ const finalCompetitionResultSchema = z.object({
   submissions: z.array(finalCodingSubmissionSchema).max(6),
 });
 
+const integrityParticipantSchema = z.object({
+  participantId: z.string().trim().min(1).max(96),
+  participantName: z.string().trim().min(1).max(160),
+  participantEmail: z.string().trim().email().max(320),
+});
+
+const integrityEventSchema = integrityParticipantSchema.extend({
+  round: z.enum(["MCQ", "Coding"]),
+  eventType: z.enum([
+    "tab_hidden",
+    "window_blur",
+    "fullscreen_exit",
+    "copy_blocked",
+    "cut_blocked",
+    "paste_blocked",
+    "selection_blocked",
+    "context_menu_blocked",
+  ]),
+});
+
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
@@ -41,6 +61,10 @@ export const appRouter = router({
   competition: router({
     completeCodingRound: publicProcedure.input(finalCompetitionResultSchema).mutation(async ({ input }) => {
       const email = input.participantEmail.toLowerCase();
+      const integrityStatus = await getIntegrityStatusForParticipant(email);
+      if (integrityStatus?.isDisqualified) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Your competition access has been paused by the organizer." });
+      }
       const existing = await getCompetitionResultByEmail(email);
       if (existing && isFinalCompetitionSubmitted(existing.roundStatus)) {
         throw new TRPCError({ code: "CONFLICT", message: "This competition result has already been finally submitted and is locked." });
@@ -63,6 +87,10 @@ export const appRouter = router({
     }),
     submitFinal: publicProcedure.input(finalCompetitionResultSchema).mutation(async ({ input }) => {
       const email = input.participantEmail.toLowerCase();
+      const integrityStatus = await getIntegrityStatusForParticipant(email);
+      if (integrityStatus?.isDisqualified) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Your competition access has been paused by the organizer." });
+      }
       const existing = await getCompetitionResultByEmail(email);
       if (existing && (existing.participantId !== input.participantId || isFinalCompetitionSubmitted(existing.roundStatus))) {
         throw new TRPCError({ code: "CONFLICT", message: "This competition result is already locked or does not match the active participant." });
@@ -87,9 +115,34 @@ export const appRouter = router({
       participantId: z.string().trim().min(1).max(96),
       participantEmail: z.string().trim().email().max(320),
     })).query(async ({ input }) => {
+      const integrityStatus = await getIntegrityStatusForParticipant(input.participantEmail.toLowerCase());
+      if (integrityStatus?.isDisqualified) return { roundStatus: DISQUALIFIED_BY_ADMIN_STATUS };
       const result = await getCompetitionResultByEmail(input.participantEmail.toLowerCase());
       if (!result || result.participantId !== input.participantId) return { roundStatus: null };
       return { roundStatus: result.roundStatus };
+    }),
+    reportIntegrityEvent: publicProcedure.input(integrityEventSchema).mutation(async ({ input }) => {
+      const status = await recordIntegrityEvent({
+        ...input,
+        participantEmail: input.participantEmail.toLowerCase(),
+      });
+      return { isDisqualified: status?.isDisqualified ?? false };
+    }),
+    getIntegrityStatus: publicProcedure.input(integrityParticipantSchema.pick({ participantId: true, participantEmail: true })).query(async ({ input }) => {
+      const status = await getIntegrityStatusForParticipant(input.participantEmail.toLowerCase());
+      if (status && status.participantId !== input.participantId) return { isDisqualified: false };
+      return {
+        isDisqualified: status?.isDisqualified ?? false,
+        disqualificationReason: status?.disqualificationReason ?? null,
+        reinstatedAt: status?.reinstatedAt ?? null,
+      };
+    }),
+    listIntegrityReview: adminProcedure.query(async () => getIntegrityReview()),
+    disqualifyParticipant: adminProcedure.input(integrityParticipantSchema.extend({ reason: z.string().trim().max(500).optional() })).mutation(async ({ input }) => {
+      return disqualifyParticipantForIntegrity(input, input.reason);
+    }),
+    reinstateParticipant: adminProcedure.input(integrityParticipantSchema).mutation(async ({ input }) => {
+      return reinstateParticipantForIntegrity(input);
     }),
     reopenFinalSubmission: adminProcedure.input(z.object({ resultId: z.number().int().positive() })).mutation(async ({ input }) => {
       const result = await reopenCompetitionResult(input.resultId);

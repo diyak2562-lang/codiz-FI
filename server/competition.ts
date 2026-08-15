@@ -8,6 +8,7 @@ export type FinalCodingSubmission = {
 export const CODING_ROUND_COMPLETED_STATUS = "Coding round completed" as const;
 export const FINAL_COMPETITION_STATUS = "Competition submitted" as const;
 export const REOPENED_BY_ADMIN_STATUS = "Reopened by organizer" as const;
+export const DISQUALIFIED_BY_ADMIN_STATUS = "Disqualified by organizer" as const;
 
 export function isFinalCompetitionSubmitted(roundStatus: string) {
   return roundStatus === FINAL_COMPETITION_STATUS;
@@ -15,6 +16,10 @@ export function isFinalCompetitionSubmitted(roundStatus: string) {
 
 export function canReopenCompetitionSubmission(roundStatus: string) {
   return roundStatus === FINAL_COMPETITION_STATUS;
+}
+
+export function isDisqualifiedCompetitionStatus(roundStatus: string) {
+  return roundStatus === DISQUALIFIED_BY_ADMIN_STATUS;
 }
 
 export function buildPublicLeaderboardResponse<T>(isPublished: boolean, entries: T[]) {

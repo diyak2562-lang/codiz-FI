@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPublicLeaderboardResponse, canReopenCompetitionSubmission, CODING_ROUND_COMPLETED_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, rankFinalCompetitionResults, summarizeFinalCodingRound } from "./competition";
+import { buildPublicLeaderboardResponse, canReopenCompetitionSubmission, CODING_ROUND_COMPLETED_STATUS, DISQUALIFIED_BY_ADMIN_STATUS, FINAL_COMPETITION_STATUS, isDisqualifiedCompetitionStatus, isFinalCompetitionSubmitted, rankFinalCompetitionResults, summarizeFinalCodingRound } from "./competition";
 
 describe("summarizeFinalCodingRound", () => {
   it("counts only accepted solutions and stores zero points for failed attempts", () => {
@@ -47,6 +47,11 @@ describe("summarizeFinalCodingRound", () => {
   it("allows the organizer to reopen only a locked final submission", () => {
     expect(canReopenCompetitionSubmission(CODING_ROUND_COMPLETED_STATUS)).toBe(false);
     expect(canReopenCompetitionSubmission(FINAL_COMPETITION_STATUS)).toBe(true);
+  });
+
+  it("recognizes an organizer disqualification as a distinct competition status", () => {
+    expect(isDisqualifiedCompetitionStatus(DISQUALIFIED_BY_ADMIN_STATUS)).toBe(true);
+    expect(isDisqualifiedCompetitionStatus(FINAL_COMPETITION_STATUS)).toBe(false);
   });
 
   it("removes all entries from the participant response when rankings are unpublished", () => {

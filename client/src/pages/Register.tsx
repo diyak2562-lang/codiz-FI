@@ -115,7 +115,7 @@ export default function Register() {
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="font-heading font-bold flex items-center gap-2">
-                    <Shield className="w-5 h-5 text-amber" />
+                    <Shield className="w-5 h-5 text-cyan" />
                     Admin Access
                   </h3>
                   <Button
@@ -136,7 +136,7 @@ export default function Register() {
               <div className="mt-6 pt-6 border-t border-border/50">
                 <button
                   onClick={() => setAdminMode(true)}
-                  className="text-sm text-muted-foreground hover:text-amber transition-colors flex items-center gap-2"
+                  className="text-sm text-muted-foreground hover:text-cyan transition-colors flex items-center gap-2"
                 >
                   <Shield className="w-4 h-4" />
                   Admin Login
@@ -358,7 +358,7 @@ function AdminLoginForm({
       </div>
       <Button
         type="submit"
-        className="w-full gap-2 bg-amber text-background hover:bg-amber/80 transition-all duration-150 active:scale-[0.97]"
+        className="w-full gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]"
       >
         <Shield className="w-4 h-4" />
         Access Admin Panel

@@ -51,7 +51,7 @@ export default function Rules() {
         {/* Round 2 Rules */}
         <div className="mb-10">
           <h2 className="font-heading font-bold text-xl mb-5 flex items-center gap-2">
-            <Code2 className="w-5 h-5 text-amber" />
+            <Code2 className="w-5 h-5 text-cobalt" />
             Round 2: Codiz Arena
           </h2>
           <div className="grid gap-3">
@@ -68,7 +68,7 @@ export default function Rules() {
         {/* Leaderboard Rules */}
         <div className="mb-10">
           <h2 className="font-heading font-bold text-xl mb-5 flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-amber" />
+            <Trophy className="w-5 h-5 text-cyan" />
             Leaderboard & Ranking
           </h2>
           <div className="grid gap-3">

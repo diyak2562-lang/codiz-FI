@@ -1,7 +1,7 @@
 /*
  * Codiz — Home Page
  * Codiz Design: Split-column hero, angular clip-path dividers,
- * electric cyan accents, Space Grotesk headings.
+ * cobalt and ice accents, Space Grotesk headings.
  */
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Link } from "wouter";
@@ -143,7 +143,7 @@ export default function Home() {
         {/* Angular Bottom Divider */}
         <div className="absolute bottom-0 left-0 right-0 h-24">
           <svg viewBox="0 0 1440 96" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-            <path d="M0 0L1440 64V96H0V0Z" fill="oklch(0.12 0.02 250)" />
+            <path d="M0 0L1440 64V96H0V0Z" fill="#0B1220" />
           </svg>
         </div>
       </section>
@@ -188,11 +188,11 @@ export default function Home() {
 
             {/* Round 2 Card */}
             <div className="group relative p-8 rounded-lg bg-card border border-border arena-glow hover:arena-glow-strong transition-all duration-300">
-              <div className="absolute top-4 right-4 font-mono text-sm text-amber/60 font-bold">
+              <div className="absolute top-4 right-4 font-mono text-sm text-cobalt/80 font-bold">
                 ROUND 2
               </div>
-              <div className="w-14 h-14 rounded-lg bg-amber/15 flex items-center justify-center mb-5">
-                <Code2 className="w-7 h-7 text-amber" />
+              <div className="w-14 h-14 rounded-lg bg-cobalt/15 flex items-center justify-center mb-5">
+                <Code2 className="w-7 h-7 text-cobalt" />
               </div>
               <h3 className="font-heading font-bold text-xl mb-3">Codiz Arena</h3>
               <p className="text-muted-foreground mb-6 leading-relaxed">
@@ -232,7 +232,7 @@ export default function Home() {
             <YearCard
               year="2nd Year"
               topics={["MySQL", "Python", "DSA"]}
-              color="amber"
+              color="cobalt"
             />
             <YearCard
               year="3rd Year"
@@ -344,13 +344,13 @@ function YearCard({
 }: {
   year: string;
   topics: string[];
-  color: "cyan" | "amber";
+  color: "cyan" | "cobalt";
 }) {
   const colorClasses =
     color === "cyan"
       ? "bg-cyan/15 text-cyan border-cyan/20"
-      : "bg-amber/15 text-amber border-amber/20";
-  const dotColor = color === "cyan" ? "bg-cyan" : "bg-amber";
+      : "bg-cobalt/15 text-cobalt border-cobalt/20";
+  const dotColor = color === "cyan" ? "bg-cyan" : "bg-cobalt";
 
   return (
     <div className="p-6 rounded-lg bg-card border border-border hover:arena-glow transition-all duration-300">

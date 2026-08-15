@@ -138,13 +138,13 @@ export default function QuizRound() {
         <div className="container max-w-4xl">
           <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
             <div className="absolute inset-0 opacity-5" style={{
-              backgroundImage: "linear-gradient(rgba(34,211,238,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.3) 1px, transparent 1px)",
+              backgroundImage: "linear-gradient(rgb(103 232 249 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(103 232 249 / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px"
             }} />
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-lg bg-amber/10 border border-amber/30 flex items-center justify-center">
-                  <Lock className="w-6 h-6 text-amber" />
+                <div className="w-12 h-12 rounded-lg bg-cyan/10 border border-cyan/30 flex items-center justify-center">
+                  <Lock className="w-6 h-6 text-cyan" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-heading font-bold">MCQ Round — <span className="text-cyan">Access Required</span></h1>
@@ -158,7 +158,7 @@ export default function QuizRound() {
                   <div className="text-xs text-muted-foreground">Questions</div>
                 </div>
                 <div className="p-3 rounded-md bg-surface border border-border/50">
-                  <Clock className="w-4 h-4 text-amber mb-1" />
+                  <Clock className="w-4 h-4 text-cyan mb-1" />
                   <div className="font-mono font-bold text-xl">10:00</div>
                   <div className="text-xs text-muted-foreground">Time Limit</div>
                 </div>
@@ -200,7 +200,7 @@ export default function QuizRound() {
                 <div className="text-xs text-muted-foreground">Questions</div>
               </div>
               <div className="text-center">
-                <div className="font-mono font-bold text-2xl text-amber">10:00</div>
+                <div className="font-mono font-bold text-2xl text-cyan">10:00</div>
                 <div className="text-xs text-muted-foreground">Time Limit</div>
               </div>
               <div className="text-center">
@@ -320,7 +320,7 @@ export default function QuizRound() {
                 {question?.topic}
               </span>
               {(question as any)?.weight === 2 && (
-                <span className="px-3 py-1 rounded-full bg-amber/10 text-amber text-xs font-mono font-bold border border-amber/20">
+                <span className="px-3 py-1 rounded-full bg-cobalt/10 text-cobalt text-xs font-mono font-bold border border-cobalt/20">
                   ★ 2 PTS
                 </span>
               )}
@@ -413,8 +413,8 @@ export default function QuizRound() {
                   : "bg-card border-border arena-glow"
               }`}
             >
-              <Clock className={`w-6 h-6 mx-auto mb-2 ${isLowTime ? "text-danger" : "text-amber"}`} />
-              <div className={`font-mono font-bold text-2xl ${isLowTime ? "text-danger" : "text-amber"}`}>
+              <Clock className={`w-6 h-6 mx-auto mb-2 ${isLowTime ? "text-danger" : "text-cyan"}`} />
+              <div className={`font-mono font-bold text-2xl ${isLowTime ? "text-danger" : "text-cyan"}`}>
                 {formatTime(timeLeft)}
               </div>
               <div className="text-xs text-muted-foreground mt-1">Time Remaining</div>

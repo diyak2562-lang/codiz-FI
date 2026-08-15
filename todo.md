@@ -74,3 +74,6 @@
 - [x] Update primary navigation, controls, panels, and ranking accents to the new palette
 - [x] Preserve accessible success, warning, and error colors in the coding and Admin workflows
 - [x] Verify key participant and organizer screens for contrast and visual consistency
+- [x] Replace the Indigo and Electric Violet palette with the requested Cobalt (#3B82F6) and Ice (#67E8F9) colors on a #0B1220 base
+- [x] Verify Cobalt and Ice contrast across Home, Coding Round, Leaderboard, and Admin interfaces
+- [x] Publish the validated Cobalt and Ice theme

@@ -18,16 +18,16 @@ type PublicLeaderboardEntry = {
 type PublicLeaderboardResponse = { isPublished: boolean; entries: PublicLeaderboardEntry[] };
 
 function getRankColor(rank: number) {
-  if (rank === 1) return "text-amber";
-  if (rank === 2) return "text-slate-200";
-  if (rank === 3) return "text-orange-400";
+  if (rank === 1) return "text-cyan";
+  if (rank === 2) return "text-cobalt";
+  if (rank === 3) return "text-cyan/75";
   return "text-muted-foreground";
 }
 
 function getRankRow(rank: number) {
-  if (rank === 1) return "bg-amber/8 border-amber/20";
-  if (rank === 2) return "bg-slate-200/5 border-slate-200/15";
-  if (rank === 3) return "bg-orange-400/5 border-orange-400/15";
+  if (rank === 1) return "bg-cyan/8 border-cyan/20";
+  if (rank === 2) return "bg-cobalt/8 border-cobalt/20";
+  if (rank === 3) return "bg-cyan/5 border-cyan/15";
   return "bg-transparent border-border/30";
 }
 
@@ -44,13 +44,13 @@ export default function Leaderboard() {
     <div className="flex-1 py-12">
       <div className="container max-w-5xl">
         <header className="mb-10">
-          <h1 className="text-3xl font-heading font-bold mb-3"><span className="text-amber">Leaderboard</span></h1>
+          <h1 className="text-3xl font-heading font-bold mb-3"><span className="text-cyan">Leaderboard</span></h1>
           <p className="text-muted-foreground">Live final standings with participant-friendly score details only.</p>
         </header>
 
         {!leaderboardQuery.isLoading && !leaderboardQuery.error && !response.isPublished ? (
-          <section className="rounded-lg border border-amber/25 bg-amber/5 py-16 px-6 text-center">
-            <EyeOff className="w-11 h-11 text-amber mx-auto mb-4" />
+          <section className="rounded-lg border border-cobalt/25 bg-cobalt/5 py-16 px-6 text-center">
+            <EyeOff className="w-11 h-11 text-cobalt mx-auto mb-4" />
             <h2 className="font-heading font-bold text-xl mb-2">Rankings are not published yet</h2>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">The organizer is still reviewing final submissions. Please check back after the results are released.</p>
           </section>
@@ -58,8 +58,8 @@ export default function Leaderboard() {
           <>
         {(entries[0] || entries[1]) && (
           <section className="grid sm:grid-cols-2 gap-4 mb-6" aria-label="Current leaders">
-            {entries[0] && <LeaderCard entry={entries[0]} label="1st Place" icon={<Trophy className="w-5 h-5 text-amber" />} className="border-amber/35 bg-amber/5" />}
-            {entries[1] && <LeaderCard entry={entries[1]} label="2nd Place" icon={<Medal className="w-5 h-5 text-slate-200" />} className="border-slate-200/30 bg-slate-200/5" />}
+            {entries[0] && <LeaderCard entry={entries[0]} label="1st Place" icon={<Trophy className="w-5 h-5 text-cyan" />} className="border-cyan/35 bg-cyan/5" />}
+            {entries[1] && <LeaderCard entry={entries[1]} label="2nd Place" icon={<Medal className="w-5 h-5 text-cobalt" />} className="border-cobalt/30 bg-cobalt/5" />}
           </section>
         )}
 
@@ -95,7 +95,7 @@ export default function Leaderboard() {
                         </div>
                       </td>
                       <td className="px-5 py-4"><span className="font-mono font-bold text-cyan">{entry.mcqScore}</span></td>
-                      <td className="px-5 py-4"><span className="font-mono font-bold text-amber">{entry.codingScore} pts</span></td>
+                      <td className="px-5 py-4"><span className="font-mono font-bold text-cobalt">{entry.codingScore} pts</span></td>
                       <td className="px-5 py-4"><StatusBadge status={entry.roundStatus} /></td>
                     </tr>
                   );
@@ -124,7 +124,7 @@ function LeaderCard({ entry, label, icon, className }: { entry: PublicLeaderboar
     <div className={`rounded-lg border p-5 ${className}`}>
       <div className="flex items-center gap-2 text-sm font-heading font-bold mb-3">{icon}{label}</div>
       <div className="text-xl font-heading font-bold">{entry.participantName}</div>
-      <div className="flex gap-4 mt-3 text-xs font-mono text-muted-foreground"><span>MCQ <b className="text-cyan">{entry.mcqScore}</b></span><span>CODING <b className="text-amber">{entry.codingScore}</b></span></div>
+      <div className="flex gap-4 mt-3 text-xs font-mono text-muted-foreground"><span>MCQ <b className="text-cyan">{entry.mcqScore}</b></span><span>CODING <b className="text-cobalt">{entry.codingScore}</b></span></div>
     </div>
   );
 }

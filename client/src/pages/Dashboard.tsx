@@ -30,7 +30,7 @@ export default function Dashboard() {
           {/* Codiz Gate — Signed Out */}
           <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
             <div className="absolute inset-0 opacity-5" style={{
-              backgroundImage: "linear-gradient(rgba(34,211,238,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.3) 1px, transparent 1px)",
+              backgroundImage: "linear-gradient(rgb(103 232 249 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(103 232 249 / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px"
             }} />
             <div className="relative z-10">
@@ -96,7 +96,7 @@ export default function Dashboard() {
       <div className="flex-1 py-12">
         <div className="container max-w-3xl">
           <h1 className="text-3xl font-heading font-bold mb-3 flex items-center gap-3">
-            <Shield className="w-7 h-7 text-amber" />
+            <Shield className="w-7 h-7 text-cyan" />
             Admin Workspace
           </h1>
           <p className="text-muted-foreground mb-8">
@@ -105,8 +105,8 @@ export default function Dashboard() {
           </p>
           <div className="grid sm:grid-cols-2 gap-4">
             <Link href="/admin">
-              <div className="p-5 rounded-lg bg-card border border-border hover:border-amber/30 transition-all duration-300 cursor-pointer">
-                <Shield className="w-6 h-6 text-amber mb-3" />
+              <div className="p-5 rounded-lg bg-card border border-border hover:border-cyan/30 transition-all duration-300 cursor-pointer">
+                <Shield className="w-6 h-6 text-cyan mb-3" />
                 <h3 className="font-heading font-bold mb-1">Admin Panel</h3>
                 <p className="text-sm text-muted-foreground">
                   Manage questions, participants, and event settings.
@@ -236,7 +236,7 @@ export default function Dashboard() {
                     {qualified && (
                       <div className="flex gap-2 mt-3">
                         <span className="px-2 py-0.5 rounded text-xs font-mono bg-success/10 text-success border border-success/20">2 Easy</span>
-                        <span className="px-2 py-0.5 rounded text-xs font-mono bg-amber/10 text-amber border border-amber/20">2 Medium</span>
+                        <span className="px-2 py-0.5 rounded text-xs font-mono bg-cobalt/10 text-cobalt border border-cobalt/20">2 Medium</span>
                         <span className="px-2 py-0.5 rounded text-xs font-mono bg-danger/10 text-danger border border-danger/20">2 Hard</span>
                       </div>
                     )}

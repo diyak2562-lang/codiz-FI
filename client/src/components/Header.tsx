@@ -27,7 +27,7 @@ function ThemeToggleButton() {
       className="p-2 rounded-md border border-border hover:border-cyan/30 transition-all duration-150 hover:bg-surface"
       title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
     >
-      {theme === "dark" ? <Sun className="w-4 h-4 text-amber" /> : <Moon className="w-4 h-4 text-cyan" />}
+      {theme === "dark" ? <Sun className="w-4 h-4 text-cyan" /> : <Moon className="w-4 h-4 text-cyan" />}
     </button>
   );
 }
@@ -76,7 +76,7 @@ export default function Header() {
               <span
                 className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all duration-150 ${
                   location === "/admin"
-                    ? "text-amber"
+                    ? "text-cyan"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -140,7 +140,7 @@ export default function Header() {
               <span
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                   location === "/admin"
-                    ? "text-amber"
+                    ? "text-cyan"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >

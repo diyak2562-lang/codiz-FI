@@ -108,7 +108,7 @@ const monacoThemes: Record<string, string> = {
 
 const difficultyColors: Record<string, string> = {
   Easy: "bg-success/15 text-success border-success/30",
-  Medium: "bg-amber/15 text-amber border-amber/30",
+  Medium: "bg-cobalt/15 text-cobalt border-cobalt/30",
   Hard: "bg-danger/15 text-danger border-danger/30",
 };
 
@@ -453,13 +453,13 @@ export default function CodingRound() {
         <div className="container max-w-4xl">
           <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
             <div className="absolute inset-0 opacity-5" style={{
-              backgroundImage: "linear-gradient(rgba(34,211,238,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.3) 1px, transparent 1px)",
+              backgroundImage: "linear-gradient(rgb(103 232 249 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(103 232 249 / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px"
             }} />
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-lg bg-amber/10 border border-amber/30 flex items-center justify-center">
-                  <Lock className="w-6 h-6 text-amber" />
+                <div className="w-12 h-12 rounded-lg bg-cyan/10 border border-cyan/30 flex items-center justify-center">
+                  <Lock className="w-6 h-6 text-cyan" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-heading font-bold">Coding Round — <span className="text-cyan">Access Required</span></h1>
@@ -473,7 +473,7 @@ export default function CodingRound() {
                   <div className="text-xs text-muted-foreground">Problems</div>
                 </div>
                 <div className="p-3 rounded-md bg-surface border border-border/50">
-                  <Clock className="w-4 h-4 text-amber mb-1" />
+                  <Clock className="w-4 h-4 text-cobalt mb-1" />
                   <div className="font-mono font-bold text-xl">60:00</div>
                   <div className="text-xs text-muted-foreground">Time Limit</div>
                 </div>
@@ -501,28 +501,28 @@ export default function CodingRound() {
     return (
       <div className="flex-1 py-12">
         <div className="container max-w-4xl">
-          <div className="relative p-8 rounded-lg border border-amber/30 bg-amber/5 overflow-hidden">
+          <div className="relative p-8 rounded-lg border border-cyan/30 bg-cyan/5 overflow-hidden">
             <div className="absolute inset-0 opacity-5" style={{
-              backgroundImage: "linear-gradient(rgba(245,158,11,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.3) 1px, transparent 1px)",
+              backgroundImage: "linear-gradient(rgb(103 232 249 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(103 232 249 / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px"
             }} />
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-lg bg-amber/10 border border-amber/30 flex items-center justify-center">
-                  <Lock className="w-6 h-6 text-amber" />
+                <div className="w-12 h-12 rounded-lg bg-cyan/10 border border-cyan/30 flex items-center justify-center">
+                  <Lock className="w-6 h-6 text-cyan" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-heading font-bold">Coding Round — <span className="text-amber">Locked</span></h1>
+                  <h1 className="text-2xl font-heading font-bold">Coding Round — <span className="text-cyan">Locked</span></h1>
                   <p className="text-sm text-muted-foreground">Score 15+ in the MCQ round to unlock the coding challenges.</p>
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-4 mb-6">
                 <div className="p-4 rounded-md bg-surface border border-border/50">
                   <div className="flex items-center gap-2 mb-2">
-                    <Target className="w-4 h-4 text-amber" />
+                    <Target className="w-4 h-4 text-cobalt" />
                     <span className="text-xs font-mono text-muted-foreground">YOUR MCQ SCORE</span>
                   </div>
-                  <div className="font-mono font-bold text-2xl text-amber">{currentUser.quizScore}/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === currentUser.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</div>
+                  <div className="font-mono font-bold text-2xl text-cobalt">{currentUser.quizScore}/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === currentUser.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</div>
                   <div className="text-xs text-muted-foreground mt-1">Need 15+ to qualify</div>
                 </div>
                 <div className="p-4 rounded-md bg-surface border border-border/50">
@@ -535,7 +535,7 @@ export default function CodingRound() {
                 </div>
               </div>
               <Link href="/quiz">
-                <button className="gap-2 bg-amber text-background hover:bg-amber/80 transition-all duration-150 active:scale-[0.97] inline-flex items-center px-6 py-2.5 text-sm font-medium" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+                <button className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97] inline-flex items-center px-6 py-2.5 text-sm font-medium" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
                   Go to MCQ Round
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -566,7 +566,7 @@ export default function CodingRound() {
                 <div className="text-xs text-muted-foreground">Accepted</div>
               </div>
               <div className="p-4 rounded-md bg-surface border border-border/30">
-                <div className="font-mono font-bold text-2xl text-amber">{totalPoints}</div>
+                <div className="font-mono font-bold text-2xl text-cobalt">{totalPoints}</div>
                 <div className="text-xs text-muted-foreground">Total Points</div>
               </div>
               <div className="p-4 rounded-md bg-surface border border-border/30">
@@ -606,7 +606,7 @@ export default function CodingRound() {
             ) : (
               <AlertDialog open={showFinalCompetitionDialog} onOpenChange={setShowFinalCompetitionDialog}>
                 <AlertDialogTrigger asChild>
-                  <Button className="mt-6 gap-2 bg-amber text-background hover:bg-amber/80" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+                  <Button className="mt-6 gap-2 bg-cyan text-background hover:bg-cyan-dim" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
                     <Flag className="w-4 h-4" /> Final Submit Competition
                   </Button>
                 </AlertDialogTrigger>
@@ -619,7 +619,7 @@ export default function CodingRound() {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Review Again</AlertDialogCancel>
-                    <AlertDialogAction onClick={(event) => { event.preventDefault(); void handleFinalCompetitionSubmission(); }} disabled={isFinalizingCompetition} className="bg-amber text-background hover:bg-amber/80">
+                    <AlertDialogAction onClick={(event) => { event.preventDefault(); void handleFinalCompetitionSubmission(); }} disabled={isFinalizingCompetition} className="bg-cyan text-background hover:bg-cyan-dim">
                       {isFinalizingCompetition ? "Submitting Competition..." : "Yes, Submit Everything"}
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -653,19 +653,19 @@ export default function CodingRound() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div>
-                <h1 className="text-2xl font-heading font-bold">Round 2: <span className="text-amber">Codiz Arena</span></h1>
+                <h1 className="text-2xl font-heading font-bold">Round 2: <span className="text-cyan">Codiz Arena</span></h1>
                 <p className="text-muted-foreground text-sm">{problems.length} problems &middot; Choose your language &middot; Write, run, and submit</p>
               </div>
               <div className={`flex items-center gap-2 px-4 py-2 rounded-lg border font-mono ${
                 timeLeft <= 120
                   ? "bg-danger/10 border-danger/30 text-danger animate-pulse"
-                  : "bg-card border-border text-amber"
+                  : "bg-card border-border text-cobalt"
               }`}>
                 <Clock className="w-4 h-4" />
                 <span className="font-bold text-lg">{formatTime(timeLeft)}</span>
               </div>
               <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground" title={draftSavedAt ? `Saved at ${new Date(draftSavedAt).toLocaleTimeString()}` : undefined}>
-                <Save className={`w-3.5 h-3.5 ${draftStatus === "Saving…" ? "text-amber animate-pulse" : "text-success"}`} />
+                <Save className={`w-3.5 h-3.5 ${draftStatus === "Saving…" ? "text-cobalt animate-pulse" : "text-success"}`} />
                 <span>{draftStatus}</span>
               </div>
             </div>
@@ -685,7 +685,7 @@ export default function CodingRound() {
                       <div className="mt-3 p-3 rounded-md bg-cyan/10 border border-cyan/20 text-sm font-mono">
                         <p>Submitted coding problems: <span className="text-cyan font-bold">{submissions.length}</span> / {problems.length}</p>
                         <p className="mt-1">Accepted: <span className="text-success font-bold">{submissions.filter((s) => s.status === "Accepted").length}</span></p>
-                        <p className="mt-1">Current coding points: <span className="text-amber font-bold">{submissions.reduce((sum, s) => sum + s.points, 0)}</span></p>
+                    <p className="mt-1">Current coding points: <span className="text-cyan font-bold">{submissions.reduce((sum, s) => sum + s.points, 0)}</span></p>
                       </div>
                     </AlertDialogDescription>
                   </AlertDialogHeader>
@@ -700,7 +700,7 @@ export default function CodingRound() {
 
               <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
                 <AlertDialogTrigger asChild>
-                  <Button variant="outline" className="gap-2 border-amber/40 text-amber hover:bg-amber/10 hover:text-amber">
+                  <Button variant="outline" className="gap-2 border-cyan/40 text-cyan hover:bg-cyan/10 hover:text-cyan">
                     <Flag className="w-4 h-4" />
                     Complete Coding Round
                   </Button>
@@ -730,7 +730,7 @@ export default function CodingRound() {
                         void handleCompleteCodingRound();
                       }}
                       disabled={isCompletingCoding}
-                      className="bg-amber text-background hover:bg-amber/80"
+                      className="bg-cyan text-background hover:bg-cyan-dim"
                     >
                       {isCompletingCoding ? "Completing Coding Round..." : "Yes, Complete Coding Round"}
                     </AlertDialogAction>
@@ -777,7 +777,7 @@ export default function CodingRound() {
                     className="p-1.5 rounded-md border border-border hover:border-cyan/30 transition-colors"
                     title={`Switch to ${editorTheme === "dark" ? "light" : "dark"} mode`}
                   >
-                    {editorTheme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber" /> : <Moon className="w-3.5 h-3.5 text-cyan" />}
+                    {editorTheme === "dark" ? <Sun className="w-3.5 h-3.5 text-cyan" /> : <Moon className="w-3.5 h-3.5 text-cyan" />}
                   </button>
                 </div>
                 <Select value={selectedLang} onValueChange={setSelectedLang}>
@@ -843,7 +843,7 @@ export default function CodingRound() {
             </div>
 
             {/* Output Console */}
-            <div className="rounded-lg border border-border bg-[#0a0f1a] p-4 min-h-[120px]">
+            <div className="rounded-lg border border-border bg-background p-4 min-h-[120px]">
               <div className="flex items-center gap-2 mb-2">
                 <Terminal className="w-4 h-4 text-cyan" />
                 <span className="text-xs font-mono text-muted-foreground">Output Console</span>
@@ -863,8 +863,8 @@ export default function CodingRound() {
           <div className="space-y-4">
             {/* Timer */}
             <div className={`p-5 rounded-lg border text-center ${timeLeft <= 120 ? "bg-danger/10 border-danger/30 animate-pulse" : "bg-card border-border arena-glow"}`}>
-              <Clock className={`w-6 h-6 mx-auto mb-2 ${timeLeft <= 120 ? "text-danger" : "text-amber"}`} />
-              <div className={`font-mono font-bold text-2xl ${timeLeft <= 120 ? "text-danger" : "text-amber"}`}>{formatTime(timeLeft)}</div>
+              <Clock className={`w-6 h-6 mx-auto mb-2 ${timeLeft <= 120 ? "text-danger" : "text-cyan"}`} />
+              <div className={`font-mono font-bold text-2xl ${timeLeft <= 120 ? "text-danger" : "text-cyan"}`}>{formatTime(timeLeft)}</div>
               <div className="text-xs text-muted-foreground mt-1">Time Remaining</div>
             </div>
 

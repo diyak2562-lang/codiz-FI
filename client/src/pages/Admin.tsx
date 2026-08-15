@@ -117,16 +117,16 @@ export default function Admin() {
     return (
       <div className="flex-1 py-20">
         <div className="container max-w-2xl text-center">
-          <Lock className="w-16 h-16 text-amber mx-auto mb-6" />
+          <Lock className="w-16 h-16 text-cyan mx-auto mb-6" />
           <h1 className="text-3xl font-heading font-bold mb-4">
-            Access <span className="text-amber">Restricted</span>
+            Access <span className="text-cyan">Restricted</span>
           </h1>
           <p className="text-muted-foreground mb-6">
             This panel is only accessible to the event organizer. Please log in
             with admin credentials.
           </p>
           <Link href="/register">
-            <Button className="gap-2 bg-amber text-background hover:bg-amber/80 transition-all duration-150 active:scale-[0.97]">
+            <Button className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]">
               Admin Login
             </Button>
           </Link>
@@ -141,7 +141,7 @@ export default function Admin() {
         {/* Header */}
         <div className="mb-10">
           <h1 className="text-3xl font-heading font-bold mb-3 flex items-center gap-3">
-            <Shield className="w-8 h-8 text-amber" />
+            <Shield className="w-8 h-8 text-cyan" />
             Admin Panel
           </h1>
           <p className="text-muted-foreground">
@@ -234,20 +234,20 @@ function ParticipantsTab({ results, isLoading, error, reopeningId, onReopen }: {
             <tbody>
               {results.map((result, index) => (
                 <tr key={result.id} className="border-b border-border/30 hover:bg-accent/30 transition-colors">
-                  <td className="px-5 py-3 text-sm font-mono font-bold text-amber">#{index + 1}</td>
+                  <td className="px-5 py-3 text-sm font-mono font-bold text-cyan">#{index + 1}</td>
                   <td className="px-5 py-3 text-sm font-medium">{result.participantName}</td>
                   <td className="px-5 py-3 text-sm text-muted-foreground">{result.participantEmail}</td>
                   <td className="px-5 py-3 text-sm font-mono">{result.participantYear}</td>
                   <td className="px-5 py-3 text-sm font-mono text-cyan">{result.mcqScore}</td>
                   <td className="px-5 py-3 text-sm font-mono">{result.mcqAccuracy}%</td>
                   <td className="px-5 py-3 text-sm font-mono">{result.solvedProblems}/{result.totalProblems}</td>
-                  <td className="px-5 py-3 text-sm font-mono text-amber">{result.codingScore} pts</td>
+                  <td className="px-5 py-3 text-sm font-mono text-cobalt">{result.codingScore} pts</td>
                   <td className="px-5 py-3 text-sm font-mono whitespace-nowrap">{formatDuration(Number(result.durationSeconds))}</td>
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-2 min-w-[150px]">
                       <span className="px-2 py-1 rounded-full text-xs font-medium border bg-cyan/10 text-cyan border-cyan/20">{result.roundStatus}</span>
                       {result.roundStatus === "Competition submitted" && (
-                        <Button size="sm" variant="outline" disabled={reopeningId === result.id} onClick={() => onReopen(result.id)} className="gap-1 border-amber/35 px-2 text-amber hover:bg-amber/10 hover:text-amber">
+                        <Button size="sm" variant="outline" disabled={reopeningId === result.id} onClick={() => onReopen(result.id)} className="gap-1 border-cyan/35 px-2 text-cyan hover:bg-cyan/10 hover:text-cyan">
                           <RotateCcw className="w-3.5 h-3.5" />
                           {reopeningId === result.id ? "…" : "Reopen"}
                         </Button>
@@ -465,7 +465,7 @@ function McqsTab() {
                   <span className="px-2 py-0.5 rounded-full bg-cyan/10 text-cyan text-xs font-mono border border-cyan/20">{mcq.year}</span>
                   <span className="px-2 py-0.5 rounded-full bg-surface text-muted-foreground text-xs font-mono border border-border/50">{mcq.topic}</span>
                   {(mcq as any).weight === 2 && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber/10 text-amber text-xs font-mono font-bold border border-amber/20">★ 2 pts</span>
+                    <span className="px-2 py-0.5 rounded-full bg-cobalt/10 text-cobalt text-xs font-mono font-bold border border-cobalt/20">★ 2 pts</span>
                   )}
                 </div>
                 <p className="text-sm mb-2">{mcq.text}</p>
@@ -673,7 +673,7 @@ function SettingsTab({ results, leaderboardPublished, settingsLoading, settingsU
               <div className="text-xs text-muted-foreground">Qualified</div>
             </div>
             <div className="p-4 rounded-md bg-surface border border-border/30 text-center">
-              <div className="font-mono font-bold text-2xl text-amber">
+              <div className="font-mono font-bold text-2xl text-cobalt">
                 {results.filter((result) => result.solvedProblems > 0).length}
               </div>
               <div className="text-xs text-muted-foreground">Coding Active</div>
@@ -689,7 +689,7 @@ function SettingsTab({ results, leaderboardPublished, settingsLoading, settingsU
               <p className="text-xs text-muted-foreground mt-1">When off, participants see a results-pending message while organizer access remains available.</p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
-              <span className={`text-xs font-mono ${leaderboardPublished ? "text-success" : "text-amber"}`}>{leaderboardPublished ? "PUBLISHED" : "HIDDEN"}</span>
+              <span className={`text-xs font-mono ${leaderboardPublished ? "text-success" : "text-cobalt"}`}>{leaderboardPublished ? "PUBLISHED" : "HIDDEN"}</span>
               <Switch
                 checked={leaderboardPublished}
                 disabled={settingsLoading || settingsUpdating}

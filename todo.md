@@ -77,3 +77,6 @@
 - [x] Replace the Indigo and Electric Violet palette with the requested Cobalt (#3B82F6) and Ice (#67E8F9) colors on a #0B1220 base
 - [x] Verify Cobalt and Ice contrast across Home, Coding Round, Leaderboard, and Admin interfaces
 - [x] Publish the validated Cobalt and Ice theme
+- [x] Make the public Codiz URL open on the participant-facing homepage even when an admin session exists
+- [x] Verify the Admin panel remains accessible only through its protected route and navigation entry
+- [x] Publish the corrected public entry behavior

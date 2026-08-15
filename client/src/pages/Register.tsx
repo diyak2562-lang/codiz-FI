@@ -34,11 +34,12 @@ export default function Register() {
   const [, navigate] = useLocation();
   const [adminMode, setAdminMode] = useState(false);
 
-  // Navigation is a side effect. Keeping it out of render prevents React's
-  // "Cannot update a component while rendering a different component" warning.
+  // Navigation is a side effect. A restored organizer session must not turn a
+  // public/register entry link into an Admin-panel landing; admin access remains
+  // available only through the explicit Admin navigation item or login action.
   useEffect(() => {
     if (!currentUser) return;
-    navigate(currentUser.role === "admin" ? "/admin" : "/dashboard");
+    navigate(currentUser.role === "admin" ? "/" : "/dashboard");
   }, [currentUser, navigate]);
 
   // Avoid flashing the login form while the redirect effect is scheduled.

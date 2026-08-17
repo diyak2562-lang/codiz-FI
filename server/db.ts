@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { competitionResults, eventSettings, integrityEvents, InsertCompetitionResult, InsertIntegrityEvent, InsertParticipantRegistration, InsertUser, participantIntegrityStatuses, participantRegistrations, users } from "../drizzle/schema";
+import { competitionResults, eventSettings, integrityEvents, InsertCompetitionResult, InsertIntegrityEvent, InsertParticipantRegistration, InsertUser, participantIntegrityStatuses, participantProgresses, participantRegistrations, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 import { canReopenCompetitionSubmission, DISQUALIFIED_BY_ADMIN_STATUS, FINAL_COMPETITION_STATUS, rankFinalCompetitionResults, REOPENED_BY_ADMIN_STATUS } from "./competition";
 
@@ -120,6 +120,130 @@ export async function getParticipantRegistrations() {
   const db = await getDb();
   if (!db) throw new Error("The participant registration database is unavailable. Please try again shortly.");
   return db.select().from(participantRegistrations).orderBy(desc(participantRegistrations.registeredAt));
+}
+
+type ParticipantProgressIdentity = {
+  participantId: string;
+  participantName: string;
+  participantEmail: string;
+  participantYear: "1st" | "2nd" | "3rd";
+};
+
+export async function upsertMcqParticipantProgress(input: ParticipantProgressIdentity & {
+  stage: "Not started" | "In progress" | "Completed";
+  answered: number;
+  total: number;
+  score: number;
+  accuracy: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("The participant progress database is unavailable. Please try again shortly.");
+  const now = new Date();
+  const participantEmail = input.participantEmail.toLowerCase();
+  await db.insert(participantProgresses).values({
+    participantId: input.participantId,
+    participantName: input.participantName,
+    participantEmail,
+    participantYear: input.participantYear,
+    mcqStage: input.stage,
+    mcqAnswered: input.answered,
+    mcqTotal: input.total,
+    mcqScore: input.score,
+    mcqAccuracy: input.accuracy,
+    lastActivityAt: now,
+  }).onDuplicateKeyUpdate({
+    set: {
+      participantId: input.participantId,
+      participantName: input.participantName,
+      participantYear: input.participantYear,
+      mcqStage: input.stage,
+      mcqAnswered: input.answered,
+      mcqTotal: input.total,
+      mcqScore: input.score,
+      mcqAccuracy: input.accuracy,
+      lastActivityAt: now,
+    },
+  });
+}
+
+export async function upsertCodingParticipantProgress(input: ParticipantProgressIdentity & {
+  stage: "Not started" | "In progress" | "Completed" | "Submitted";
+  submitted: number;
+  solved: number;
+  total: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("The participant progress database is unavailable. Please try again shortly.");
+  const now = new Date();
+  const participantEmail = input.participantEmail.toLowerCase();
+  await db.insert(participantProgresses).values({
+    participantId: input.participantId,
+    participantName: input.participantName,
+    participantEmail,
+    participantYear: input.participantYear,
+    codingStage: input.stage,
+    codingSubmitted: input.submitted,
+    codingSolved: input.solved,
+    codingTotal: input.total,
+    lastActivityAt: now,
+  }).onDuplicateKeyUpdate({
+    set: {
+      participantId: input.participantId,
+      participantName: input.participantName,
+      participantYear: input.participantYear,
+      codingStage: input.stage,
+      codingSubmitted: input.submitted,
+      codingSolved: input.solved,
+      codingTotal: input.total,
+      lastActivityAt: now,
+    },
+  });
+}
+
+export async function getOrganizerParticipantTrackingRoster() {
+  const db = await getDb();
+  if (!db) throw new Error("The participant tracking database is unavailable. Please try again shortly.");
+
+  const [registrations, progressRows, integrityRows, integrityStatusRows, results] = await Promise.all([
+    db.select().from(participantRegistrations).orderBy(desc(participantRegistrations.registeredAt)),
+    db.select().from(participantProgresses),
+    db.select().from(integrityEvents).orderBy(desc(integrityEvents.recordedAt)),
+    db.select().from(participantIntegrityStatuses),
+    db.select().from(competitionResults),
+  ]);
+
+  const progressByEmail = new Map(progressRows.map((row) => [row.participantEmail, row]));
+  const statusByEmail = new Map(integrityStatusRows.map((row) => [row.participantEmail, row]));
+  const resultByEmail = new Map(results.map((row) => [row.participantEmail, row]));
+  const eventsByEmail = new Map<string, typeof integrityRows>();
+  for (const event of integrityRows) {
+    const events = eventsByEmail.get(event.participantEmail) ?? [];
+    events.push(event);
+    eventsByEmail.set(event.participantEmail, events);
+  }
+
+  return registrations.map((registration) => {
+    const progress = progressByEmail.get(registration.participantEmail);
+    const result = resultByEmail.get(registration.participantEmail);
+    const events = eventsByEmail.get(registration.participantEmail) ?? [];
+    const status = statusByEmail.get(registration.participantEmail);
+    return {
+      ...registration,
+      mcqStage: progress?.mcqStage ?? (result ? "Completed" : "Not started"),
+      mcqAnswered: progress?.mcqAnswered ?? (result ? 20 : 0),
+      mcqTotal: progress?.mcqTotal ?? 20,
+      mcqScore: progress?.mcqScore ?? result?.mcqScore ?? 0,
+      mcqAccuracy: progress?.mcqAccuracy ?? result?.mcqAccuracy ?? 0,
+      codingStage: progress?.codingStage ?? (result?.roundStatus === FINAL_COMPETITION_STATUS ? "Submitted" : result ? "Completed" : "Not started"),
+      codingSubmitted: progress?.codingSubmitted ?? result?.submittedProblemCount ?? 0,
+      codingSolved: progress?.codingSolved ?? result?.solvedProblems ?? 0,
+      codingTotal: progress?.codingTotal ?? result?.totalProblems ?? 6,
+      integrityEventCount: events.length,
+      latestIntegrityEvent: events[0] ? { eventType: events[0].eventType, round: events[0].round, recordedAt: events[0].recordedAt } : null,
+      isDisqualified: status?.isDisqualified ?? false,
+      lastActivityAt: progress?.lastActivityAt ?? result?.updatedAt ?? registration.updatedAt,
+    };
+  });
 }
 
 export type FinalResultRecord = Omit<InsertCompetitionResult, "id" | "createdAt" | "updatedAt" | "submittedAt">;

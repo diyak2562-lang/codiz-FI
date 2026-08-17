@@ -3,10 +3,11 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { disqualifyParticipantForIntegrity, getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getIntegrityReview, getIntegrityStatusForParticipant, getParticipantRegistrations, getPublicCompetitionLeaderboard, recordIntegrityEvent, reinstateParticipantForIntegrity, reopenCompetitionResult, setPublicLeaderboardPublished, upsertFinalCompetitionResult, upsertParticipantRegistration } from "./db";
+import { disqualifyParticipantForIntegrity, getCompetitionResultByEmail, getEventSettings, getFinalCompetitionResults, getIntegrityReview, getIntegrityStatusForParticipant, getOrganizerParticipantTrackingRoster, getParticipantRegistrations, getPublicCompetitionLeaderboard, recordIntegrityEvent, reinstateParticipantForIntegrity, reopenCompetitionResult, setPublicLeaderboardPublished, upsertCodingParticipantProgress, upsertFinalCompetitionResult, upsertMcqParticipantProgress, upsertParticipantRegistration } from "./db";
 import { buildPublicLeaderboardResponse, CODING_ROUND_COMPLETED_STATUS, DISQUALIFIED_BY_ADMIN_STATUS, FINAL_COMPETITION_STATUS, isFinalCompetitionSubmitted, REOPENED_BY_ADMIN_STATUS, summarizeFinalCodingRound } from "./competition";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import { normalizeParticipantRegistration } from "./registration";
+import { summarizeLiveCodingProgress } from "./participantProgress";
 
 const finalCodingSubmissionSchema = z.object({
   problemId: z.string().trim().min(1).max(96),
@@ -54,16 +55,13 @@ const integrityEventSchema = integrityParticipantSchema.extend({
 });
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
+      return { success: true } as const;
     }),
   }),
   registration: router({
@@ -71,8 +69,28 @@ export const appRouter = router({
       return upsertParticipantRegistration(normalizeParticipantRegistration(input));
     }),
     listParticipants: adminProcedure.query(async () => getParticipantRegistrations()),
+    listParticipantTracking: adminProcedure.query(async () => getOrganizerParticipantTrackingRoster()),
   }),
   competition: router({
+    reportMcqProgress: publicProcedure.input(participantRegistrationSchema.extend({
+      stage: z.enum(["Not started", "In progress", "Completed"]),
+      answered: z.number().int().min(0).max(20),
+      total: z.number().int().min(1).max(20),
+      score: z.number().int().min(0).max(100),
+      accuracy: z.number().int().min(0).max(100),
+    })).mutation(async ({ input }) => {
+      await upsertMcqParticipantProgress(input);
+      return { success: true } as const;
+    }),
+    reportCodingProgress: publicProcedure.input(participantRegistrationSchema.extend({
+      stage: z.enum(["Not started", "In progress", "Completed", "Submitted"]),
+      submitted: z.number().int().min(0).max(6),
+      solved: z.number().int().min(0).max(6),
+      total: z.number().int().min(1).max(6),
+    })).mutation(async ({ input }) => {
+      await upsertCodingParticipantProgress(input);
+      return { success: true } as const;
+    }),
     completeCodingRound: publicProcedure.input(finalCompetitionResultSchema).mutation(async ({ input }) => {
       const email = input.participantEmail.toLowerCase();
       const integrityStatus = await getIntegrityStatusForParticipant(email);
@@ -96,6 +114,15 @@ export const appRouter = router({
         totalProblems: 6,
         roundStatus: CODING_ROUND_COMPLETED_STATUS,
         ...summary,
+      });
+      await upsertCodingParticipantProgress({
+        participantId: input.participantId,
+        participantName: input.participantName,
+        participantEmail: email,
+        participantYear: input.participantYear,
+        stage: "Completed",
+        total: 6,
+        ...summarizeLiveCodingProgress(input.submissions),
       });
       return { success: true, ...summary } as const;
     }),
@@ -123,6 +150,26 @@ export const appRouter = router({
         roundStatus: FINAL_COMPETITION_STATUS,
         ...summary,
       });
+      await upsertMcqParticipantProgress({
+        participantId: input.participantId,
+        participantName: input.participantName,
+        participantEmail: email,
+        participantYear: input.participantYear,
+        stage: "Completed",
+        answered: 20,
+        total: 20,
+        score: input.mcqScore,
+        accuracy: input.mcqAccuracy,
+      });
+      await upsertCodingParticipantProgress({
+        participantId: input.participantId,
+        participantName: input.participantName,
+        participantEmail: email,
+        participantYear: input.participantYear,
+        stage: "Submitted",
+        total: 6,
+        ...summarizeLiveCodingProgress(input.submissions),
+      });
       return { success: true, ...summary } as const;
     }),
     getSubmissionState: publicProcedure.input(z.object({
@@ -136,10 +183,7 @@ export const appRouter = router({
       return { roundStatus: result.roundStatus };
     }),
     reportIntegrityEvent: publicProcedure.input(integrityEventSchema).mutation(async ({ input }) => {
-      const status = await recordIntegrityEvent({
-        ...input,
-        participantEmail: input.participantEmail.toLowerCase(),
-      });
+      const status = await recordIntegrityEvent({ ...input, participantEmail: input.participantEmail.toLowerCase() });
       return { isDisqualified: status?.isDisqualified ?? false };
     }),
     getIntegrityStatus: publicProcedure.input(integrityParticipantSchema.pick({ participantId: true, participantEmail: true })).query(async ({ input }) => {
@@ -170,9 +214,7 @@ export const appRouter = router({
     setLeaderboardPublished: adminProcedure.input(z.object({ isPublished: z.boolean() })).mutation(async ({ input }) => setPublicLeaderboardPublished(input.isPublished)),
     listPublicLeaderboard: publicProcedure.query(async () => {
       const settings = await getEventSettings();
-      if (!settings.publicLeaderboardPublished) {
-        return buildPublicLeaderboardResponse(false, []);
-      }
+      if (!settings.publicLeaderboardPublished) return buildPublicLeaderboardResponse(false, []);
       return buildPublicLeaderboardResponse(true, await getPublicCompetitionLeaderboard());
     }),
     listFinalResults: adminProcedure.query(async () => getFinalCompetitionResults()),

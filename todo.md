@@ -91,3 +91,6 @@
 - [x] Diagnose why newly registered participants are not visible to the organizer before completing a competition result
 - [x] Add an organizer-visible registration roster if the current Admin view only shows final competition results
 - [x] Verify the participant registration visibility flow and publish any necessary correction
+- [x] Show each registered participant’s live MCQ and coding-round progress in the Admin roster
+- [x] Link participant integrity-event counts and latest events to the same organizer roster entry
+- [x] Verify the unified registration, progress, and integrity tracking flow and publish it

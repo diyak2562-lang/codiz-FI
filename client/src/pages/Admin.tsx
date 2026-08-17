@@ -80,13 +80,26 @@ type FinalCompetitionResult = {
   submittedAt: Date;
 };
 
-type ParticipantRegistration = {
+type ParticipantTracking = {
   id: number;
   participantId: string;
   participantName: string;
   participantEmail: string;
   participantYear: "1st" | "2nd" | "3rd";
   registeredAt: Date;
+  mcqStage: "Not started" | "In progress" | "Completed";
+  mcqAnswered: number;
+  mcqTotal: number;
+  mcqScore: number;
+  mcqAccuracy: number;
+  codingStage: "Not started" | "In progress" | "Completed" | "Submitted";
+  codingSubmitted: number;
+  codingSolved: number;
+  codingTotal: number;
+  integrityEventCount: number;
+  latestIntegrityEvent: { eventType: string; round: string; recordedAt: Date } | null;
+  isDisqualified: boolean;
+  lastActivityAt: Date;
 };
 
 export default function Admin() {
@@ -104,7 +117,7 @@ export default function Admin() {
     refetchInterval: 5_000,
     refetchOnWindowFocus: true,
   });
-  const participantRegistrationsQuery = trpc.registration.listParticipants.useQuery(undefined, {
+  const participantTrackingQuery = trpc.registration.listParticipantTracking.useQuery(undefined, {
     enabled: currentUser?.role === "admin",
     refetchInterval: 5_000,
     refetchOnWindowFocus: true,
@@ -127,6 +140,7 @@ export default function Admin() {
     onSuccess: () => {
       void integrityReviewsQuery.refetch();
       void finalResultsQuery.refetch();
+      void participantTrackingQuery.refetch();
       toast.success("Participant access paused and result excluded from the public leaderboard.");
     },
     onError: (error) => toast.error(error.message || "Could not pause participant access."),
@@ -135,6 +149,7 @@ export default function Admin() {
     onSuccess: () => {
       void integrityReviewsQuery.refetch();
       void finalResultsQuery.refetch();
+      void participantTrackingQuery.refetch();
       toast.success("Participant access restored. Their competition session can continue.");
     },
     onError: (error) => toast.error(error.message || "Could not restore participant access."),
@@ -216,9 +231,9 @@ export default function Admin() {
 
           <TabsContent value="registrations">
             <RegistrationsTab
-              registrations={(participantRegistrationsQuery.data ?? []) as ParticipantRegistration[]}
-              isLoading={participantRegistrationsQuery.isLoading}
-              error={participantRegistrationsQuery.error?.message}
+              registrations={(participantTrackingQuery.data ?? []) as ParticipantTracking[]}
+              isLoading={participantTrackingQuery.isLoading}
+              error={participantTrackingQuery.error?.message}
             />
           </TabsContent>
 
@@ -265,13 +280,13 @@ export default function Admin() {
   );
 }
 
-function RegistrationsTab({ registrations, isLoading, error }: { registrations: ParticipantRegistration[]; isLoading: boolean; error?: string }) {
+function RegistrationsTab({ registrations, isLoading, error }: { registrations: ParticipantTracking[]; isLoading: boolean; error?: string }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="font-heading font-bold text-xl">Registered Participants ({registrations.length})</h2>
-          <p className="text-xs text-muted-foreground mt-1">Every successful event-form registration appears here before the participant starts either round.</p>
+          <h2 className="font-heading font-bold text-xl">Participant Tracker ({registrations.length})</h2>
+          <p className="text-xs text-muted-foreground mt-1">Every registration appears immediately. MCQ, coding, and integrity activity refresh automatically while the event is running.</p>
         </div>
       </div>
       <div className="rounded-lg bg-card border border-border arena-glow overflow-hidden">
@@ -280,18 +295,39 @@ function RegistrationsTab({ registrations, isLoading, error }: { registrations: 
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Name</th>
-                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Email</th>
                 <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Year</th>
-                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Registered</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">MCQ progress</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Coding progress</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Integrity</th>
+                <th className="text-left px-5 py-3 font-heading font-bold text-xs text-muted-foreground uppercase">Last activity</th>
               </tr>
             </thead>
             <tbody>
               {registrations.map((registration) => (
                 <tr key={registration.id} className="border-b border-border/30 hover:bg-accent/30 transition-colors">
                   <td className="px-5 py-3 text-sm font-medium">{registration.participantName}</td>
-                  <td className="px-5 py-3 text-sm text-muted-foreground">{registration.participantEmail}</td>
                   <td className="px-5 py-3 text-sm font-mono text-cyan">{registration.participantYear}</td>
-                  <td className="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(registration.registeredAt).toLocaleString()}</td>
+                  <td className="px-5 py-3 min-w-44">
+                    <p className="text-xs font-semibold text-foreground">{registration.mcqStage}</p>
+                    <p className="text-xs text-muted-foreground">{registration.mcqAnswered}/{registration.mcqTotal} answered · {registration.mcqScore} pts</p>
+                  </td>
+                  <td className="px-5 py-3 min-w-44">
+                    <p className="text-xs font-semibold text-foreground">{registration.codingStage}</p>
+                    <p className="text-xs text-muted-foreground">{registration.codingSubmitted}/{registration.codingTotal} submitted · {registration.codingSolved} solved</p>
+                  </td>
+                  <td className="px-5 py-3 min-w-44">
+                    {registration.isDisqualified ? (
+                      <p className="text-xs font-semibold text-danger">Access paused</p>
+                    ) : registration.integrityEventCount > 0 ? (
+                      <>
+                        <p className="text-xs font-semibold text-amber">{registration.integrityEventCount} recorded event{registration.integrityEventCount === 1 ? "" : "s"}</p>
+                        {registration.latestIntegrityEvent && <p className="text-xs text-muted-foreground">Latest: {registration.latestIntegrityEvent.eventType.replaceAll("_", " ")} ({registration.latestIntegrityEvent.round})</p>}
+                      </>
+                    ) : (
+                      <p className="text-xs font-semibold text-success">No events</p>
+                    )}
+                  </td>
+                  <td className="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(registration.lastActivityAt).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

@@ -215,6 +215,7 @@ export default function CodingRound() {
   const initialDraft = getCodingDraft(currentUser?.id);
   const completeCodingMutation = trpc.competition.completeCodingRound.useMutation();
   const submitFinalMutation = trpc.competition.submitFinal.useMutation();
+  const reportCodingProgressMutation = trpc.competition.reportCodingProgress.useMutation();
   const [allProblems] = useState<Problem[]>(() => getStoredProblems() as Problem[]);
   const [selectedLang, setSelectedLang] = useState(() => initialDraft?.selectedLang ?? "Python");
   const [currentProblem, setCurrentProblem] = useState(() => initialDraft?.currentProblem ?? 0);
@@ -234,6 +235,7 @@ export default function CodingRound() {
   const [draftStatus, setDraftStatus] = useState<"Saving…" | "Saved locally">("Saved locally");
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(initialDraft?.savedAt ?? null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const codingProgressStartedRef = useRef(false);
   const participantIdentity = useMemo(() => currentUser ? { participantId: currentUser.id, participantEmail: currentUser.email } : null, [currentUser?.id, currentUser?.email]);
   const submissionStateQuery = trpc.competition.getSubmissionState.useQuery(participantIdentity ?? { participantId: "unavailable", participantEmail: "unavailable@example.invalid" }, {
     enabled: Boolean(participantIdentity && currentUser?.status === "Competition submitted"),
@@ -281,8 +283,24 @@ export default function CodingRound() {
     if (submissionStateQuery.data?.roundStatus !== "Reopened by organizer" || currentUser?.status !== "Competition submitted") return;
     updateScore({ status: "Coding round started" });
     setRoundCompleted(false);
+    codingProgressStartedRef.current = false;
     toast.info("Your submission has been reopened by the organizer. You may edit and submit again.");
   }, [currentUser?.status, submissionStateQuery.data?.roundStatus, updateScore]);
+
+  useEffect(() => {
+    if (!currentUser || !qualified || roundCompleted || integrity.isDisqualified || codingProgressStartedRef.current) return;
+    codingProgressStartedRef.current = true;
+    void reportCodingProgressMutation.mutateAsync({
+      participantId: currentUser.id,
+      participantName: currentUser.name,
+      participantEmail: currentUser.email,
+      participantYear: currentUser.year,
+      stage: "In progress",
+      submitted: submissions.length,
+      solved: submissions.filter((submission) => submission.status === "Accepted").length,
+      total: problems.length || 6,
+    }).catch(() => undefined);
+  }, [currentUser, integrity.isDisqualified, problems.length, qualified, reportCodingProgressMutation, roundCompleted, submissions]);
 
   useEffect(() => {
     if (currentUser && qualified && !roundCompleted && !integrity.isDisqualified) {
@@ -383,7 +401,18 @@ export default function CodingRound() {
       }
 
       const submission: Submission = { problemId: problem.id, language: selectedLang, status, output: outputText, points, time: new Date().toLocaleTimeString() };
-      setSubmissions((prev) => [...prev, submission]);
+      const nextSubmissions = [...submissions, submission];
+      setSubmissions(nextSubmissions);
+      void reportCodingProgressMutation.mutateAsync({
+        participantId: currentUser.id,
+        participantName: currentUser.name,
+        participantEmail: currentUser.email,
+        participantYear: currentUser.year,
+        stage: "In progress",
+        submitted: nextSubmissions.length,
+        solved: nextSubmissions.filter((entry) => entry.status === "Accepted").length,
+        total: problems.length || 6,
+      }).catch(() => undefined);
       setOutput(outputText);
       setShowOutput(true);
     } catch (err: any) {

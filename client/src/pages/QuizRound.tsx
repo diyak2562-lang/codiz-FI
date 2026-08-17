@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth, getStoredMcqs } from "@/contexts/AuthContext";
 import { useIntegrityMonitor } from "@/hooks/useIntegrityMonitor";
+import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +52,7 @@ function formatTime(seconds: number): string {
 
 export default function QuizRound() {
   const { currentUser, updateScore } = useAuth();
+  const reportMcqProgressMutation = trpc.competition.reportMcqProgress.useMutation();
   const [allMcqs] = useState<Mcq[]>(() => getStoredMcqs());
   const [quizStarted, setQuizStarted] = useState(false);
   const [quizFinished, setQuizFinished] = useState(false);
@@ -107,10 +109,37 @@ export default function QuizRound() {
     setCurrentQ(0);
     setAnswers({});
     setTimeLeft(QUIZ_TIME);
+    void reportMcqProgressMutation.mutateAsync({
+      participantId: currentUser.id,
+      participantName: currentUser.name,
+      participantEmail: currentUser.email,
+      participantYear: currentUser.year,
+      stage: "In progress",
+      answered: 0,
+      total: mcqs.length || 20,
+      score: 0,
+      accuracy: 0,
+    }).catch(() => undefined);
   };
 
   const handleSelect = (optionIndex: number) => {
-    setAnswers((prev) => ({ ...prev, [currentQ]: optionIndex }));
+    setAnswers((prev) => {
+      const nextAnswers = { ...prev, [currentQ]: optionIndex };
+      if (currentUser) {
+        void reportMcqProgressMutation.mutateAsync({
+          participantId: currentUser.id,
+          participantName: currentUser.name,
+          participantEmail: currentUser.email,
+          participantYear: currentUser.year,
+          stage: "In progress",
+          answered: Object.keys(nextAnswers).length,
+          total: mcqs.length || 20,
+          score: currentUser.quizScore ?? 0,
+          accuracy: currentUser.accuracy ?? 0,
+        }).catch(() => undefined);
+      }
+      return nextAnswers;
+    });
   };
 
   const handleFinish = () => {
@@ -135,6 +164,19 @@ export default function QuizRound() {
       completionTime,
       status: qualified ? "Qualified" : "Practice more",
     });
+    if (currentUser) {
+      void reportMcqProgressMutation.mutateAsync({
+        participantId: currentUser.id,
+        participantName: currentUser.name,
+        participantEmail: currentUser.email,
+        participantYear: currentUser.year,
+        stage: "Completed",
+        answered: Object.keys(answers).length,
+        total: mcqs.length || 20,
+        score,
+        accuracy,
+      }).catch(() => undefined);
+    }
 
     if (qualified) {
       toast.success(`You scored ${score}/${totalPossible}! Qualified for Round 2.`);

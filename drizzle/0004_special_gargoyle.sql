@@ -1,0 +1,22 @@
+CREATE TABLE `participantProgresses` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`participantId` varchar(96) NOT NULL,
+	`participantName` varchar(160) NOT NULL,
+	`participantEmail` varchar(320) NOT NULL,
+	`participantYear` enum('1st','2nd','3rd') NOT NULL,
+	`mcqStage` enum('Not started','In progress','Completed') NOT NULL DEFAULT 'Not started',
+	`mcqAnswered` int NOT NULL DEFAULT 0,
+	`mcqTotal` int NOT NULL DEFAULT 20,
+	`mcqScore` int NOT NULL DEFAULT 0,
+	`mcqAccuracy` int NOT NULL DEFAULT 0,
+	`codingStage` enum('Not started','In progress','Completed','Submitted') NOT NULL DEFAULT 'Not started',
+	`codingSubmitted` int NOT NULL DEFAULT 0,
+	`codingSolved` int NOT NULL DEFAULT 0,
+	`codingTotal` int NOT NULL DEFAULT 6,
+	`lastActivityAt` timestamp NOT NULL DEFAULT (now()),
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `participantProgresses_id` PRIMARY KEY(`id`),
+	CONSTRAINT `participantProgresses_participantId_unique` UNIQUE(`participantId`),
+	CONSTRAINT `participantProgresses_participantEmail_unique` UNIQUE(`participantEmail`)
+);

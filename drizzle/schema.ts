@@ -42,6 +42,30 @@ export const participantRegistrations = mysqlTable("participantRegistrations", {
 export type ParticipantRegistration = typeof participantRegistrations.$inferSelect;
 export type InsertParticipantRegistration = typeof participantRegistrations.$inferInsert;
 
+/** Live round milestones that let organizers follow registered participants before final submission. */
+export const participantProgresses = mysqlTable("participantProgresses", {
+  id: int("id").autoincrement().primaryKey(),
+  participantId: varchar("participantId", { length: 96 }).notNull().unique(),
+  participantName: varchar("participantName", { length: 160 }).notNull(),
+  participantEmail: varchar("participantEmail", { length: 320 }).notNull().unique(),
+  participantYear: mysqlEnum("participantYear", ["1st", "2nd", "3rd"]).notNull(),
+  mcqStage: mysqlEnum("mcqStage", ["Not started", "In progress", "Completed"]).notNull().default("Not started"),
+  mcqAnswered: int("mcqAnswered").notNull().default(0),
+  mcqTotal: int("mcqTotal").notNull().default(20),
+  mcqScore: int("mcqScore").notNull().default(0),
+  mcqAccuracy: int("mcqAccuracy").notNull().default(0),
+  codingStage: mysqlEnum("codingStage", ["Not started", "In progress", "Completed", "Submitted"]).notNull().default("Not started"),
+  codingSubmitted: int("codingSubmitted").notNull().default(0),
+  codingSolved: int("codingSolved").notNull().default(0),
+  codingTotal: int("codingTotal").notNull().default(6),
+  lastActivityAt: timestamp("lastActivityAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ParticipantProgress = typeof participantProgresses.$inferSelect;
+export type InsertParticipantProgress = typeof participantProgresses.$inferInsert;
+
 export const competitionResults = mysqlTable("competitionResults", {
   id: int("id").autoincrement().primaryKey(),
   participantId: varchar("participantId", { length: 96 }).notNull(),

@@ -1,6 +1,6 @@
 /*
  * Codiz Header — Arena Circuit Design
- * Sticky navigation with angular CA monogram, HUD-style nav, admin hidden for non-admins.
+ * Sticky navigation with an angular Codiz mark, HUD-style nav, admin hidden for non-admins.
  */
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,7 +24,7 @@ function ThemeToggleButton() {
   return (
     <button
       onClick={toggleTheme}
-      className="p-2 rounded-md border border-border hover:border-cyan/30 transition-all duration-150 hover:bg-surface"
+      className="command-button p-2 rounded-md border border-border hover:border-cyan/30 transition-all duration-150 hover:bg-surface"
       title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
     >
       {theme === "dark" ? <Sun className="w-4 h-4 text-cyan" /> : <Moon className="w-4 h-4 text-cyan" />}
@@ -37,11 +37,19 @@ export default function Header() {
   const { currentUser, isAdmin, logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border">
+    <header className="sticky top-0 z-50 command-header backdrop-blur-xl border-b border-border">
+      <div className="command-live-strip">
+        <div className="container flex items-center gap-3">
+          <span className="command-live-dot" aria-hidden="true" />
+          <span>CODIZ // EVENT NETWORK</span>
+          <span className="command-live-separator" aria-hidden="true" />
+          <span className="hidden sm:inline text-muted-foreground">ROUND 01 / ROUND 02</span>
+        </div>
+      </div>
       <div className="container flex items-center justify-between h-16 gap-4">
-        {/* Brand — Angular CA Monogram */}
+        {/* Brand — Angular Codiz Mark */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="relative w-10 h-10 flex items-center justify-center">
+          <div className="command-brandmark relative w-10 h-10 flex items-center justify-center" aria-label="Codiz mark">
             <div className="absolute inset-0 bg-cyan/10 border border-cyan/40" style={{ clipPath: "polygon(15% 0%, 100% 0%, 85% 100%, 0% 100%)" }} />
             <Zap className="w-5 h-5 text-cyan relative z-10" />
           </div>
@@ -57,7 +65,7 @@ export default function Header() {
             return (
               <Link key={link.path} href={link.path}>
                 <span
-                  className={`relative flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all duration-150 ${
+                  className={`relative flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all duration-150 hover:bg-cyan/5 ${
                     isActive
                       ? "text-cyan"
                       : "text-muted-foreground hover:text-foreground"
@@ -74,7 +82,7 @@ export default function Header() {
           {isAdmin && (
             <Link href="/admin">
               <span
-                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all duration-150 ${
+                className={`flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all duration-150 hover:bg-cyan/5 ${
                   location === "/admin"
                     ? "text-cyan"
                     : "text-muted-foreground hover:text-foreground"
@@ -92,7 +100,7 @@ export default function Header() {
           <ThemeToggleButton />
           {currentUser ? (
             <>
-              <span className="hidden sm:inline-flex items-center gap-2 text-sm font-mono px-3 py-1.5 border border-cyan/20 bg-cyan/5" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+              <span className="command-frame hidden sm:inline-flex items-center gap-2 text-sm font-mono px-3 py-1.5 border border-cyan/20 bg-cyan/5">
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse" />
                 {currentUser.role === "admin" ? "Admin" : currentUser.name}
               </span>
@@ -108,7 +116,7 @@ export default function Header() {
             </>
           ) : (
             <Link href="/register">
-              <Button size="sm" className="gap-1.5 bg-cyan text-background hover:bg-cyan-dim transition-colors duration-150" style={{ clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)" }}>
+              <Button size="sm" className="command-button gap-1.5 bg-cyan text-background hover:bg-cyan-dim transition-colors duration-150">
                 Enter Codiz
               </Button>
             </Link>
@@ -124,7 +132,7 @@ export default function Header() {
             return (
               <Link key={link.path} href={link.path}>
                 <span
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 hover:bg-cyan/5 ${
                     isActive
                       ? "text-cyan"
                       : "text-muted-foreground hover:text-foreground"
@@ -138,7 +146,7 @@ export default function Header() {
           {isAdmin && (
             <Link href="/admin">
               <span
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 hover:bg-cyan/5 ${
                   location === "/admin"
                     ? "text-cyan"
                     : "text-muted-foreground hover:text-foreground"

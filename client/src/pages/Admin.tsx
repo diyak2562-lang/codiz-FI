@@ -157,8 +157,8 @@ export default function Admin() {
 
   if (isAdminAuthLoading) {
     return (
-      <div className="flex-1 py-20">
-        <div className="container max-w-2xl text-center">
+      <div className="flex-1 py-20 command-page">
+        <div className="container max-w-2xl text-center command-panel rounded-lg p-8">
           <p className="font-mono text-sm text-cyan">Verifying organizer session…</p>
         </div>
       </div>
@@ -167,8 +167,8 @@ export default function Admin() {
 
   if (!currentUser || currentUser.role !== "admin") {
     return (
-      <div className="flex-1 py-20">
-        <div className="container max-w-2xl text-center">
+      <div className="flex-1 py-20 command-page">
+        <div className="container max-w-2xl text-center command-panel rounded-lg p-8">
           <Lock className="w-16 h-16 text-cyan mx-auto mb-6" />
           <h1 className="text-3xl font-heading font-bold mb-4">
             Access <span className="text-cyan">Restricted</span>
@@ -188,42 +188,43 @@ export default function Admin() {
   }
 
   return (
-    <div className="flex-1 py-12">
+    <div className="flex-1 py-12 command-page">
       <div className="container max-w-6xl">
         {/* Header */}
-        <div className="mb-10">
+        <div className="command-page-header mb-10">
+          <div className="command-kicker mb-4">ORGANIZER CONSOLE / LIVE CONTROL</div>
           <h1 className="text-3xl font-heading font-bold mb-3 flex items-center gap-3">
             <Shield className="w-8 h-8 text-cyan" />
-            Admin Panel
+            Codiz <span className="text-cyan">Control Room</span>
           </h1>
           <p className="text-muted-foreground">
-            Manage competition content, view participants, and control event settings.
+            Admin Panel // manage competition content, monitor participants, and control event settings.
           </p>
         </div>
 
         <Tabs defaultValue="registrations" className="w-full">
-          <TabsList className="grid grid-cols-6 mb-8">
-            <TabsTrigger value="registrations">
+          <TabsList className="command-tabs command-frame flex w-full max-w-full justify-start gap-1 overflow-x-auto mb-8 p-1">
+            <TabsTrigger value="registrations" className="shrink-0 whitespace-nowrap px-3 text-xs sm:text-sm">
               <Users className="w-4 h-4 mr-2" />
               Registrations
             </TabsTrigger>
-            <TabsTrigger value="participants">
+            <TabsTrigger value="participants" className="shrink-0 whitespace-nowrap px-3 text-xs sm:text-sm">
               <Users className="w-4 h-4 mr-2" />
               Leaderboard
             </TabsTrigger>
-            <TabsTrigger value="mcqs">
+            <TabsTrigger value="mcqs" className="shrink-0 whitespace-nowrap px-3 text-xs sm:text-sm">
               <BookOpen className="w-4 h-4 mr-2" />
               MCQs
             </TabsTrigger>
-            <TabsTrigger value="problems">
+            <TabsTrigger value="problems" className="shrink-0 whitespace-nowrap px-3 text-xs sm:text-sm">
               <Code2 className="w-4 h-4 mr-2" />
               Problems
             </TabsTrigger>
-            <TabsTrigger value="integrity">
+            <TabsTrigger value="integrity" className="shrink-0 whitespace-nowrap px-3 text-xs sm:text-sm">
               <ShieldAlert className="w-4 h-4 mr-2" />
               Integrity
             </TabsTrigger>
-            <TabsTrigger value="settings">
+            <TabsTrigger value="settings" className="shrink-0 whitespace-nowrap px-3 text-xs sm:text-sm">
               <Shield className="w-4 h-4 mr-2" />
               Settings
             </TabsTrigger>
@@ -289,7 +290,7 @@ function RegistrationsTab({ registrations, isLoading, error }: { registrations: 
           <p className="text-xs text-muted-foreground mt-1">Every registration appears immediately. MCQ, coding, and integrity activity refresh automatically while the event is running.</p>
         </div>
       </div>
-      <div className="rounded-lg bg-card border border-border arena-glow overflow-hidden">
+      <div className="command-panel command-frame command-table rounded-lg bg-card border border-border arena-glow overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -357,7 +358,7 @@ function ParticipantsTab({ results, isLoading, error, reopeningId, onReopen }: {
         </div>
       </div>
 
-      <div className="rounded-lg bg-card border border-border arena-glow overflow-hidden">
+      <div className="command-panel command-frame command-table rounded-lg bg-card border border-border arena-glow overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -510,7 +511,7 @@ function McqsTab() {
       </div>
 
       {showAddForm && (
-        <div className="p-6 rounded-lg bg-card border border-border arena-glow mb-6">
+        <div className="command-panel p-6 rounded-lg bg-card border border-border arena-glow mb-6">
           <h3 className="font-heading font-bold mb-4">Add New MCQ</h3>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -600,7 +601,7 @@ function McqsTab() {
       )}
 
       {/* MCQ List */}
-      <div className="rounded-lg bg-card border border-border overflow-hidden">
+      <div className="command-panel command-grid rounded-lg bg-card border border-border overflow-hidden">
         <div className="max-h-[500px] overflow-y-auto">
           {mcqs.map((mcq, i) => (
             <div key={i} className="flex items-start gap-4 p-4 border-b border-border/30 hover:bg-accent/20 transition-colors">
@@ -695,7 +696,7 @@ function ProblemsTab() {
       </div>
 
       {showAddForm && (
-        <div className="p-6 rounded-lg bg-card border border-border arena-glow mb-6">
+        <div className="command-panel p-6 rounded-lg bg-card border border-border arena-glow mb-6">
           <h3 className="font-heading font-bold mb-4">Add New Problem</h3>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -806,17 +807,17 @@ function SettingsTab({ results, leaderboardPublished, settingsLoading, settingsU
         <div className="p-6 rounded-lg bg-card border border-border arena-glow">
           <h3 className="font-heading font-bold mb-4">Event Statistics</h3>
           <div className="grid sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-md bg-surface border border-border/30 text-center">
+            <div className="command-stat p-4 rounded-md bg-surface border border-border/30 text-center">
               <div className="font-mono font-bold text-2xl text-cyan">{results.length}</div>
               <div className="text-xs text-muted-foreground">Final Results</div>
             </div>
-            <div className="p-4 rounded-md bg-surface border border-border/30 text-center">
+            <div className="command-stat p-4 rounded-md bg-surface border border-border/30 text-center">
               <div className="font-mono font-bold text-2xl text-success">
                 {results.filter((result) => result.mcqScore >= 15).length}
               </div>
               <div className="text-xs text-muted-foreground">Qualified</div>
             </div>
-            <div className="p-4 rounded-md bg-surface border border-border/30 text-center">
+            <div className="command-stat p-4 rounded-md bg-surface border border-border/30 text-center">
               <div className="font-mono font-bold text-2xl text-cobalt">
                 {results.filter((result) => result.solvedProblems > 0).length}
               </div>
@@ -825,7 +826,7 @@ function SettingsTab({ results, leaderboardPublished, settingsLoading, settingsU
           </div>
         </div>
 
-        <div className="p-6 rounded-lg bg-card border border-border">
+        <div className="command-panel p-6 rounded-lg bg-card border border-border">
           <h3 className="font-heading font-bold mb-4">Participant Leaderboard</h3>
           <div className="flex items-center justify-between gap-5 p-4 rounded-md bg-surface border border-border/30">
             <div>
@@ -844,7 +845,7 @@ function SettingsTab({ results, leaderboardPublished, settingsLoading, settingsU
           </div>
         </div>
 
-        <div className="p-6 rounded-lg bg-card border border-border">
+        <div className="command-panel p-6 rounded-lg bg-card border border-border">
           <h3 className="font-heading font-bold mb-4">Admin Access</h3>
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-md bg-surface border border-border/30">
@@ -859,7 +860,7 @@ function SettingsTab({ results, leaderboardPublished, settingsLoading, settingsU
           </div>
         </div>
 
-        <div className="p-6 rounded-lg bg-card border border-border">
+        <div className="command-panel p-6 rounded-lg bg-card border border-border">
           <h3 className="font-heading font-bold mb-4">Export Data</h3>
           <div className="flex gap-3">
             <Button

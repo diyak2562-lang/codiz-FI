@@ -25,10 +25,10 @@ export default function Dashboard() {
 
   if (!currentUser) {
     return (
-      <div className="flex-1 py-12">
-        <div className="container max-w-4xl">
+      <div className="flex-1 py-12 command-page">
+        <div className="container max-w-4xl command-page-header">
           {/* Codiz Gate — Signed Out */}
-          <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
+          <div className="relative p-8 rounded-lg border border-border bg-card command-panel command-grid overflow-hidden mb-8">
             <div className="absolute inset-0 opacity-5" style={{
               backgroundImage: "linear-gradient(rgb(103 232 249 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(103 232 249 / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px"
@@ -51,7 +51,7 @@ export default function Dashboard() {
                   { label: "Rounds", value: "2", icon: Trophy },
                   { label: "Years", value: "3", icon: BarChart3 },
                 ].map((stat) => (
-                  <div key={stat.label} className="p-3 rounded-md bg-surface border border-border/50">
+                  <div key={stat.label} className="command-stat p-3 rounded-md bg-surface border border-border/50">
                     <stat.icon className="w-4 h-4 text-cyan mb-1" />
                     <div className="font-mono font-bold text-xl">{stat.value}</div>
                     <div className="text-xs text-muted-foreground">{stat.label}</div>
@@ -60,7 +60,7 @@ export default function Dashboard() {
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3 mb-6">
-                <div className="p-4 rounded-md border border-border/50 bg-surface/50">
+                <div className="command-panel p-4 rounded-md border border-border/50 bg-surface/50">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-amber animate-pulse" />
                     <span className="text-xs font-mono text-muted-foreground">ROUND 1 STATUS</span>
@@ -68,7 +68,7 @@ export default function Dashboard() {
                   <div className="text-sm font-heading font-bold">MCQ Sprint — 20 Questions</div>
                   <div className="text-xs text-muted-foreground mt-1">Year-wise topics &middot; 10 min timer</div>
                 </div>
-                <div className="p-4 rounded-md border border-border/50 bg-surface/50">
+                <div className="command-panel p-4 rounded-md border border-border/50 bg-surface/50">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-muted-foreground" />
                     <span className="text-xs font-mono text-muted-foreground">ROUND 2 STATUS</span>
@@ -93,8 +93,8 @@ export default function Dashboard() {
 
   if (isAdmin) {
     return (
-      <div className="flex-1 py-12">
-        <div className="container max-w-3xl">
+      <div className="flex-1 py-12 command-page">
+        <div className="container max-w-3xl command-page-header">
           <h1 className="text-3xl font-heading font-bold mb-3 flex items-center gap-3">
             <Shield className="w-7 h-7 text-cyan" />
             Admin Workspace
@@ -105,7 +105,7 @@ export default function Dashboard() {
           </p>
           <div className="grid sm:grid-cols-2 gap-4">
             <Link href="/admin">
-              <div className="p-5 rounded-lg bg-card border border-border hover:border-cyan/30 transition-all duration-300 cursor-pointer">
+              <div className="command-panel p-5 rounded-lg bg-card border border-border hover:border-cyan/30 transition-all duration-300 cursor-pointer">
                 <Shield className="w-6 h-6 text-cyan mb-3" />
                 <h3 className="font-heading font-bold mb-1">Admin Panel</h3>
                 <p className="text-sm text-muted-foreground">
@@ -114,7 +114,7 @@ export default function Dashboard() {
               </div>
             </Link>
             <Link href="/leaderboard">
-              <div className="p-5 rounded-lg bg-card border border-border hover:border-cyan/30 transition-all duration-300 cursor-pointer">
+              <div className="command-panel p-5 rounded-lg bg-card border border-border hover:border-cyan/30 transition-all duration-300 cursor-pointer">
                 <Trophy className="w-6 h-6 text-cyan mb-3" />
                 <h3 className="font-heading font-bold mb-1">Leaderboard</h3>
                 <p className="text-sm text-muted-foreground">
@@ -132,7 +132,7 @@ export default function Dashboard() {
   const isComplete = currentUser.status === "Coding round completed";
 
   return (
-    <div className="flex-1 py-12">
+    <div className="flex-1 py-12 command-page">
       <div className="container max-w-5xl">
         {/* Player Header */}
         <div className="flex items-center justify-between mb-8">
@@ -151,7 +151,7 @@ export default function Dashboard() {
 
         {/* Stats Grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <Card className="bg-card border-border">
+          <Card className="command-stat command-frame bg-card border-border">
             <CardHeader className="pb-2">
               <CardTitle className="text-xs font-mono text-muted-foreground flex items-center gap-2">
                 <Target className="w-3.5 h-3.5" />
@@ -159,11 +159,11 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="font-mono text-3xl font-bold">{currentUser.quizScore ?? 0}<span className="text-base text-muted-foreground">/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === currentUser.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</span></div>
+              <div className="command-number">{currentUser.quizScore ?? 0}<span className="text-base text-muted-foreground">/{(() => { const allMcqs = getStoredMcqs(); return allMcqs.filter((q: any) => q.year === currentUser.year || q.year === "All").reduce((sum: number, q: any) => sum + (q.weight || 1), 0); })()}</span></div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-border">
+          <Card className="command-stat command-frame bg-card border-border">
             <CardHeader className="pb-2">
               <CardTitle className="text-xs font-mono text-muted-foreground flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -171,11 +171,11 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="font-mono text-3xl font-bold">{currentUser.solvedProblems ?? 0}<span className="text-base text-muted-foreground">/6</span></div>
+              <div className="command-number">{currentUser.solvedProblems ?? 0}<span className="text-base text-muted-foreground">/6</span></div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-border">
+          <Card className="command-stat command-frame bg-card border-border">
             <CardHeader className="pb-2">
               <CardTitle className="text-xs font-mono text-muted-foreground flex items-center gap-2">
                 <TrendingUp className="w-3.5 h-3.5" />
@@ -183,11 +183,11 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="font-mono text-3xl font-bold">{currentUser.accuracy ?? 0}<span className="text-base text-muted-foreground">%</span></div>
+              <div className="command-number">{currentUser.accuracy ?? 0}<span className="text-base text-muted-foreground">%</span></div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-border">
+          <Card className="command-stat command-frame bg-card border-border">
             <CardHeader className="pb-2">
               <CardTitle className="text-xs font-mono text-muted-foreground flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="font-mono text-3xl font-bold">{formatSeconds(currentUser.completionTime ?? 0)}</div>
+              <div className="command-number">{formatSeconds(currentUser.completionTime ?? 0)}</div>
             </CardContent>
           </Card>
         </div>
@@ -204,7 +204,7 @@ export default function Dashboard() {
         <h2 className="font-heading font-bold text-lg mb-4">Quick Actions</h2>
         <div className="grid sm:grid-cols-2 gap-4 mb-8">
           <Link href="/quiz">
-            <Card className="bg-card border-border hover:border-cyan/30 transition-colors cursor-pointer group">
+            <Card className="command-panel command-frame bg-card border-border hover:border-cyan/30 transition-colors cursor-pointer group">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -251,7 +251,7 @@ export default function Dashboard() {
         </div>
 
         {/* Round Status */}
-        <Card className="bg-card border-border">
+        <Card className="command-stat command-frame bg-card border-border">
           <CardHeader>
             <CardTitle className="text-sm font-heading flex items-center gap-2">
               <Zap className="w-4 h-4 text-cyan" />

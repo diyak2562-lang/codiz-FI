@@ -41,15 +41,16 @@ export default function Leaderboard() {
   const entries = response.entries;
 
   return (
-    <div className="flex-1 py-12">
+    <div className="flex-1 py-12 command-page">
       <div className="container max-w-5xl">
-        <header className="mb-10">
+        <header className="command-page-header mb-10">
+          <div className="command-kicker mb-4">LIVE RANKINGS / FINAL STANDINGS</div>
           <h1 className="text-3xl font-heading font-bold mb-3"><span className="text-cyan">Leaderboard</span></h1>
           <p className="text-muted-foreground">Live final standings with participant-friendly score details only.</p>
         </header>
 
         {!leaderboardQuery.isLoading && !leaderboardQuery.error && !response.isPublished ? (
-          <section className="rounded-lg border border-cobalt/25 bg-cobalt/5 py-16 px-6 text-center">
+          <section className="command-panel command-frame command-grid rounded-lg border border-cobalt/25 bg-cobalt/5 py-16 px-6 text-center">
             <EyeOff className="w-11 h-11 text-cobalt mx-auto mb-4" />
             <h2 className="font-heading font-bold text-xl mb-2">Rankings are not published yet</h2>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">The organizer is still reviewing final submissions. Please check back after the results are released.</p>
@@ -63,7 +64,7 @@ export default function Leaderboard() {
           </section>
         )}
 
-        <div className="rounded-lg bg-card border border-border arena-glow overflow-hidden">
+        <div className="command-panel command-frame command-table rounded-lg bg-card border border-border arena-glow overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -111,7 +112,7 @@ export default function Leaderboard() {
           )}
         </div>
 
-        <p className="mt-6 text-xs text-muted-foreground">Rank order: coding points, then MCQ score, then faster final completion. Accuracy, timing, email, and detailed solutions remain private.</p>
+        <p className="mt-6 text-xs font-mono tracking-wide text-muted-foreground">Rank order: coding points, then MCQ score, then faster final completion. Accuracy, timing, email, and detailed solutions remain private.</p>
           </>
         )}
       </div>
@@ -121,7 +122,7 @@ export default function Leaderboard() {
 
 function LeaderCard({ entry, label, icon, className }: { entry: PublicLeaderboardEntry; label: string; icon: ReactNode; className: string }) {
   return (
-    <div className={`rounded-lg border p-5 ${className}`}>
+    <div className={`command-panel command-frame rounded-lg border p-5 ${className}`}>
       <div className="flex items-center gap-2 text-sm font-heading font-bold mb-3">{icon}{label}</div>
       <div className="text-xl font-heading font-bold">{entry.participantName}</div>
       <div className="flex gap-4 mt-3 text-xs font-mono text-muted-foreground"><span>MCQ <b className="text-cyan">{entry.mcqScore}</b></span><span>CODING <b className="text-cobalt">{entry.codingScore}</b></span></div>

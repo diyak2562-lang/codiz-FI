@@ -489,9 +489,9 @@ export default function CodingRound() {
   // Not logged in — Codiz Gate
   if (!currentUser) {
     return (
-      <div className="flex-1 py-12">
+      <div className="flex-1 py-12 command-page">
         <div className="container max-w-4xl">
-          <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
+          <div className="command-panel command-grid relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
             <div className="absolute inset-0 opacity-5" style={{
               backgroundImage: "linear-gradient(rgb(103 232 249 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(103 232 249 / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px"
@@ -539,9 +539,9 @@ export default function CodingRound() {
   // Not qualified — Locked Gate
   if (!qualified) {
     return (
-      <div className="flex-1 py-12">
+      <div className="flex-1 py-12 command-page">
         <div className="container max-w-4xl">
-          <div className="relative p-8 rounded-lg border border-cyan/30 bg-cyan/5 overflow-hidden">
+          <div className="command-panel command-grid relative p-8 rounded-lg border border-cyan/30 bg-cyan/5 overflow-hidden">
             <div className="absolute inset-0 opacity-5" style={{
               backgroundImage: "linear-gradient(rgb(103 232 249 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(103 232 249 / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px"
@@ -589,9 +589,9 @@ export default function CodingRound() {
 
   if (integrity.isDisqualified) {
     return (
-      <div className="flex-1 py-12">
+      <div className="flex-1 py-12 command-page">
         <div className="container max-w-3xl">
-          <div className="p-8 rounded-lg border border-danger/35 bg-danger/10 text-center">
+          <div className="command-panel p-8 rounded-lg border border-danger/35 bg-danger/10 text-center">
             <Lock className="w-16 h-16 text-danger mx-auto mb-4" />
             <h1 className="text-3xl font-heading font-bold mb-3">Competition Access Paused</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
@@ -615,9 +615,9 @@ export default function CodingRound() {
     const totalTime = CODING_TIME - timeLeft;
 
     return (
-      <div className="flex-1 py-12">
+      <div className="flex-1 py-12 command-page">
         <div className="container max-w-3xl">
-          <div className="p-8 rounded-lg border text-center mb-8 bg-card border-border arena-glow">
+          <div className="command-panel command-grid p-8 rounded-lg border text-center mb-8 bg-card border-border arena-glow">
             <Trophy className="w-16 h-16 text-cyan mx-auto mb-4" />
             <h1 className="text-3xl font-heading font-bold mb-2">Coding Round <span className="text-cyan">Complete</span></h1>
             <p className="text-sm text-muted-foreground">Review the combined round summary below, then use the final competition submission to lock your result.</p>
@@ -708,8 +708,9 @@ export default function CodingRound() {
 const problem = problems[currentProblem];
 
 return (
-<div className="flex-1 py-8">
+<div className="flex-1 py-8 command-page">
 <div className="container max-w-7xl">
+        <div className="command-kicker mb-4">CODIZ // CODING ROUND / LIVE WORKSPACE</div>
         {integrity.lastWarning && (
           <div className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber">
             <div className="flex items-start gap-2">
@@ -742,7 +743,7 @@ return (
             <div className="flex flex-wrap justify-end gap-2">
               <AlertDialog open={showFinalCompetitionDialog} onOpenChange={setShowFinalCompetitionDialog}>
                 <AlertDialogTrigger asChild>
-                  <Button className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]" style={{ clipPath: "polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)" }}>
+                  <Button className="command-button gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]">
                     <Send className="w-4 h-4" />
                     Final Submit Competition
                   </Button>
@@ -770,7 +771,7 @@ return (
 
               <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
                 <AlertDialogTrigger asChild>
-                  <Button variant="outline" className="gap-2 border-cyan/40 text-cyan hover:bg-cyan/10 hover:text-cyan">
+                  <Button variant="outline" className="command-button gap-2 border-cyan/40 text-cyan hover:bg-cyan/10 hover:text-cyan">
                     <Flag className="w-4 h-4" />
                     Complete Coding Round
                   </Button>
@@ -815,7 +816,7 @@ return (
           {/* Problem + Editor */}
           <div className="space-y-4">
             {problem && (
-              <div className="p-5 rounded-lg bg-card border border-border arena-glow">
+              <div className="command-panel command-frame p-5 rounded-lg bg-card border border-border arena-glow">
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="font-heading font-bold text-lg">{problem.title}</h2>
                   <div className="flex items-center gap-2">
@@ -838,7 +839,7 @@ return (
             )}
 
             {/* Editor */}
-            <div className="rounded-lg bg-card border border-border arena-glow p-4">
+            <div className="command-panel command-frame rounded-lg bg-card border border-border arena-glow p-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-mono text-muted-foreground">Code Editor</span>
@@ -905,7 +906,7 @@ return (
                   <Play className="w-4 h-4" />
                   {isRunning ? "Running..." : "Run"}
                 </Button>
-                <Button onClick={handleSubmit} className="gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]" disabled={isRunning}>
+                <Button onClick={handleSubmit} className="command-button gap-2 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]" disabled={isRunning}>
                   <Send className="w-4 h-4" />
                   Submit Solution
                 </Button>
@@ -913,7 +914,7 @@ return (
             </div>
 
             {/* Output Console */}
-            <div className="rounded-lg border border-border bg-background p-4 min-h-[120px]">
+            <div className="command-panel command-frame rounded-lg border border-border bg-background p-4 min-h-[120px]">
               <div className="flex items-center gap-2 mb-2">
                 <Terminal className="w-4 h-4 text-cyan" />
                 <span className="text-xs font-mono text-muted-foreground">Output Console</span>
@@ -930,16 +931,16 @@ return (
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-4">
+          <div className="command-rail space-y-4">
             {/* Timer */}
-            <div className={`p-5 rounded-lg border text-center ${timeLeft <= 120 ? "bg-danger/10 border-danger/30 animate-pulse" : "bg-card border-border arena-glow"}`}>
+            <div className={`command-timer command-frame p-5 rounded-lg border text-center ${timeLeft <= 120 ? "bg-danger/10 border-danger/30 animate-pulse" : "bg-card border-border arena-glow"}`}>
               <Clock className={`w-6 h-6 mx-auto mb-2 ${timeLeft <= 120 ? "text-danger" : "text-cyan"}`} />
-              <div className={`font-mono font-bold text-2xl ${timeLeft <= 120 ? "text-danger" : "text-cyan"}`}>{formatTime(timeLeft)}</div>
+              <div className={`command-timer-value font-mono font-bold ${timeLeft <= 120 ? "text-danger" : "text-cyan"}`}>{formatTime(timeLeft)}</div>
               <div className="text-xs text-muted-foreground mt-1">Time Remaining</div>
             </div>
 
             {/* Problem Navigator */}
-            <div className="p-5 rounded-lg bg-card border border-border arena-glow">
+            <div className="command-panel command-frame command-progress-rail p-5 rounded-lg bg-card border border-border arena-glow">
               <h3 className="font-heading font-bold text-sm mb-4">Problems</h3>
               <div className="space-y-2">
                 {problems.map((p, i) => {
@@ -975,7 +976,7 @@ return (
             </div>
 
             {/* Summary */}
-            <div className="p-5 rounded-lg bg-card border border-border">
+            <div className="command-panel command-frame p-5 rounded-lg bg-card border border-border">
               <h3 className="font-heading font-bold text-sm mb-3">Summary</h3>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">

@@ -94,3 +94,17 @@
 - [x] Show each registered participant’s live MCQ and coding-round progress in the Admin roster
 - [x] Link participant integrity-event counts and latest events to the same organizer roster entry
 - [x] Verify the unified registration, progress, and integrity tracking flow and publish it
+- [x] Implement Neon Command Center global visual system (circuit grid, glass navigation, glow accents)
+- [x] Redesign the public homepage with stronger hero composition and competition statistics
+- [x] Redesign the Rules and Leaderboard pages with polished command-center layouts
+- [x] Redesign the MCQ and Coding Round interfaces with fixed timers, progress rails, and clear active states
+- [x] Redesign the Admin panel with a polished organizer command-center layout
+- [x] Verify responsive visuals and contrast across all redesigned screens and publish the update
+- [x] Sharpen panel and control geometry with angular command-center frames instead of soft SaaS card styling
+- [x] Commit the Codiz brand consistently across the header, public pages, round workspaces, and organizer console
+- [x] Add stronger HUD data hierarchy and restrained secondary urgency accents where they clarify competition state
+- [x] Explicitly verify fixed MCQ/coding timers and progress rails at desktop and mobile breakpoints
+- [x] Run final type checks, Vitest, browser-console review, and responsive screenshots before checkpoint
+- [x] Fix organizer tab dock overflow and label collisions at narrow mobile widths
+- [x] Re-run and review full desktop and mobile screenshots after the Admin tab fix, then save the redesign checkpoint
+- [ ] Save the final Neon Command Center redesign checkpoint after the completed post-fix review

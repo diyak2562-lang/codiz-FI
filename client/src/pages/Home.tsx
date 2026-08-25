@@ -31,9 +31,9 @@ export default function Home() {
   let { user, loading, error, isAuthenticated, logout } = useAuth();
 
   return (
-    <div className="flex-1">
+    <div className="flex-1 command-page">
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center overflow-hidden">
+      <section className="relative min-h-[90vh] flex items-center overflow-hidden command-grid">
         {/* Background Image */}
         <div className="absolute inset-0">
           <img
@@ -49,10 +49,10 @@ export default function Home() {
           <div className="grid lg:grid-cols-2 gap-12 items-center py-20">
             {/* Left Column */}
             <div className="space-y-8">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan/10 border border-cyan/20">
+              <div className="command-kicker">
                 <Zap className="w-4 h-4 text-cyan" />
                 <span className="text-sm font-mono text-cyan font-medium">
-                  COLLEGE CODING COMPETITION
+                  CODIZ // COLLEGE CODING COMPETITION
                 </span>
               </div>
 
@@ -74,7 +74,7 @@ export default function Home() {
                 <Link href="/register">
                   <Button
                     size="lg"
-                    className="gap-2 bg-cyan text-background hover:bg-cyan-dim text-base font-semibold px-8 transition-all duration-150 active:scale-[0.97]"
+                    className="command-button gap-2 bg-cyan text-background hover:bg-cyan-dim text-base font-semibold px-8 transition-all duration-150 active:scale-[0.97]"
                   >
                     Enter Codiz
                     <ArrowRight className="w-5 h-5" />
@@ -84,7 +84,7 @@ export default function Home() {
                   <Button
                     variant="outline"
                     size="lg"
-                    className="gap-2 border-border/50 hover:border-cyan/30 hover:text-cyan text-base px-8 transition-all duration-150"
+                    className="command-button gap-2 border-border/50 hover:border-cyan/30 hover:text-cyan text-base px-8 transition-all duration-150"
                   >
                     View Rules
                   </Button>
@@ -122,7 +122,7 @@ export default function Home() {
               </div>
 
               {/* Qualification Card */}
-              <div className="mt-4 p-5 rounded-lg bg-surface border border-border arena-glow">
+              <div className="mt-4 command-panel command-frame p-5 rounded-lg bg-surface border border-border arena-glow">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 rounded-md bg-cyan/15 flex items-center justify-center">
                     <Target className="w-5 h-5 text-cyan" />
@@ -149,7 +149,7 @@ export default function Home() {
       </section>
 
       {/* Round Details Section */}
-      <section className="py-20 bg-background">
+      <section className="py-20 bg-transparent">
         <div className="container">
           <div className="text-center mb-14">
             <h2 className="text-3xl lg:text-4xl font-heading font-bold mb-3">
@@ -163,7 +163,7 @@ export default function Home() {
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* Round 1 Card */}
-            <div className="group relative p-8 rounded-lg bg-card border border-border arena-glow hover:arena-glow-strong transition-all duration-300">
+            <div className="group relative command-panel command-frame p-8 rounded-lg bg-card border border-border arena-glow hover:arena-glow-strong transition-all duration-300">
               <div className="absolute top-4 right-4 font-mono text-sm text-cyan/60 font-bold">
                 ROUND 1
               </div>
@@ -187,7 +187,7 @@ export default function Home() {
             </div>
 
             {/* Round 2 Card */}
-            <div className="group relative p-8 rounded-lg bg-card border border-border arena-glow hover:arena-glow-strong transition-all duration-300">
+            <div className="group relative command-panel command-frame p-8 rounded-lg bg-card border border-border arena-glow hover:arena-glow-strong transition-all duration-300">
               <div className="absolute top-4 right-4 font-mono text-sm text-cobalt/80 font-bold">
                 ROUND 2
               </div>
@@ -211,7 +211,7 @@ export default function Home() {
       </section>
 
       {/* Topics by Year */}
-      <section className="py-20 bg-surface/30">
+      <section className="py-20 bg-surface/20">
         <div className="container">
           <div className="text-center mb-14">
             <h2 className="text-3xl lg:text-4xl font-heading font-bold mb-3">
@@ -244,7 +244,7 @@ export default function Home() {
       </section>
 
       {/* Features Grid */}
-      <section className="py-20 bg-background">
+      <section className="py-20 bg-transparent">
         <div className="container">
           <div className="grid md:grid-cols-3 gap-8">
             <FeatureCard
@@ -267,8 +267,8 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-surface/30">
-        <div className="container text-center">
+      <section className="py-20 bg-surface/20">
+        <div className="container text-center command-panel command-frame p-8 sm:p-12">
           <h2 className="text-3xl lg:text-4xl font-heading font-bold mb-4">
             Ready to Prove Your <span className="text-cyan">Skills</span>?
           </h2>
@@ -278,7 +278,7 @@ export default function Home() {
           <Link href="/register">
             <Button
               size="lg"
-              className="gap-2 bg-cyan text-background hover:bg-cyan-dim text-lg font-semibold px-10 transition-all duration-150 active:scale-[0.97]"
+              className="command-button gap-2 bg-cyan text-background hover:bg-cyan-dim text-lg font-semibold px-10 transition-all duration-150 active:scale-[0.97]"
             >
               Register Now
               <ArrowRight className="w-5 h-5" />
@@ -288,14 +288,14 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 border-t border-border bg-background">
+      <footer className="py-8 border-t border-border bg-transparent">
         <div className="container text-center">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-md bg-cyan flex items-center justify-center">
+            <div className="command-brandmark w-7 h-7 rounded-md bg-cyan flex items-center justify-center">
               <Code2 className="w-4 h-4 text-background" />
             </div>
             <span className="font-heading font-bold">
-              CODE<span className="text-cyan">ARENA</span>
+              COD<span className="text-cyan">IZ</span>
             </span>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -319,9 +319,9 @@ function StatCard({
   sublabel: string;
 }) {
   return (
-    <div className="p-5 rounded-lg bg-surface border border-border arena-glow">
+    <div className="command-stat p-5 rounded-lg">
       <div className="text-cyan mb-2">{icon}</div>
-      <div className="font-heading font-bold text-2xl font-mono">{value}</div>
+      <div className="command-number">{value}</div>
       <div className="text-sm text-muted-foreground">{label}</div>
       <div className="text-xs text-muted-foreground/60">{sublabel}</div>
     </div>
@@ -353,7 +353,7 @@ function YearCard({
   const dotColor = color === "cyan" ? "bg-cyan" : "bg-cobalt";
 
   return (
-    <div className="p-6 rounded-lg bg-card border border-border hover:arena-glow transition-all duration-300">
+    <div className="command-panel command-frame p-6 rounded-lg hover:arena-glow transition-all duration-300">
       <div
         className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-mono font-bold mb-4 ${colorClasses}`}
       >
@@ -386,7 +386,7 @@ function FeatureCard({
   description: string;
 }) {
   return (
-    <div className="p-6 rounded-lg bg-card border border-border hover:arena-glow transition-all duration-300">
+    <div className="command-panel command-frame p-6 rounded-lg hover:arena-glow transition-all duration-300">
       <div className="w-12 h-12 rounded-lg bg-cyan/10 flex items-center justify-center mb-4 text-cyan">
         {icon}
       </div>

@@ -165,3 +165,337 @@
     font-family: var(--font-mono);
   }
 }
+
+
+@layer components {
+  /* Neon Command Center: a quiet technical canvas behind every route. */
+  .command-canvas {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      radial-gradient(circle at 8% 0%, rgb(59 130 246 / 0.12), transparent 28rem),
+      radial-gradient(circle at 92% 18%, rgb(103 232 249 / 0.08), transparent 24rem);
+  }
+
+  .command-canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    opacity: 0.28;
+    background-image:
+      linear-gradient(rgb(103 232 249 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(103 232 249 / 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: linear-gradient(to bottom, black, transparent 78%);
+  }
+
+  .command-canvas::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 8%;
+    width: 18rem;
+    height: 18rem;
+    z-index: -1;
+    pointer-events: none;
+    border: 1px solid rgb(103 232 249 / 0.08);
+    border-radius: 999px;
+    box-shadow: 0 0 0 2rem rgb(59 130 246 / 0.025), 0 0 0 4rem rgb(103 232 249 / 0.018);
+    transform: translateY(-45%);
+  }
+
+  .command-header {
+    background: rgb(11 18 32 / 0.82);
+    border-bottom-color: rgb(103 232 249 / 0.14);
+    box-shadow: 0 8px 32px rgb(3 7 18 / 0.2);
+  }
+
+  .command-brandmark {
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+    box-shadow: inset 0 0 0 1px rgb(103 232 249 / 0.28), 0 0 18px rgb(59 130 246 / 0.16);
+  }
+
+  .command-brandmark::after {
+    content: "C";
+    position: absolute;
+    right: 0.22rem;
+    bottom: 0.08rem;
+    color: rgb(11 18 32 / 0.9);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 900;
+    line-height: 1;
+    z-index: 20;
+  }
+
+  .command-live-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.25rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid rgb(103 232 249 / 0.12);
+    color: rgb(186 230 253 / 0.82);
+    background: linear-gradient(90deg, rgb(14 25 43 / 0.82), rgb(21 36 61 / 0.32), transparent);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .command-live-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 999px;
+    background: var(--color-ice);
+    box-shadow: 0 0 12px rgb(103 232 249 / 0.85);
+  }
+
+  .command-live-separator {
+    width: 1px;
+    height: 0.8rem;
+    background: rgb(103 232 249 / 0.25);
+  }
+
+  .command-page {
+    position: relative;
+  }
+
+  .command-page-header {
+    position: relative;
+    padding-bottom: 1.25rem;
+  }
+
+  .command-page-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 5rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-ice), transparent);
+    box-shadow: 0 0 14px rgb(103 232 249 / 0.55);
+  }
+
+  .command-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: fit-content;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid rgb(103 232 249 / 0.2);
+    background: rgb(103 232 249 / 0.055);
+    color: var(--color-ice);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+  }
+
+  .command-kicker::before {
+    content: "//";
+    color: rgb(103 232 249 / 0.5);
+  }
+
+  .command-panel {
+    position: relative;
+    background: linear-gradient(145deg, rgb(16 28 48 / 0.92), rgb(14 25 43 / 0.76));
+    border: 1px solid rgb(103 232 249 / 0.14);
+    box-shadow: 0 18px 45px rgb(3 7 18 / 0.16), inset 0 1px rgb(255 255 255 / 0.025);
+  }
+
+  /* Hard-edged frames keep the interface closer to a tournament control room than a soft SaaS dashboard. */
+  .command-frame {
+    border-radius: 0.2rem !important;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+
+  .command-frame::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 14px;
+    height: 14px;
+    border-top: 1px solid var(--color-ice);
+    border-right: 1px solid var(--color-ice);
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  .command-button {
+    border-radius: 0.15rem !important;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+    letter-spacing: 0.01em;
+  }
+
+  .command-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1.25rem;
+    width: 3.5rem;
+    height: 2px;
+    background: var(--color-ice);
+    box-shadow: 0 0 14px rgb(103 232 249 / 0.75);
+  }
+
+  .command-stat {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgb(21 36 61 / 0.86), rgb(16 28 48 / 0.72));
+    border: 1px solid rgb(103 232 249 / 0.16);
+    border-radius: 0.2rem !important;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    box-shadow: 0 12px 28px rgb(3 7 18 / 0.14);
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .command-stat:hover {
+    transform: translateY(-3px);
+    border-color: rgb(103 232 249 / 0.38);
+    box-shadow: 0 16px 34px rgb(3 7 18 / 0.24), 0 0 22px rgb(59 130 246 / 0.1);
+  }
+
+  .command-number {
+    color: var(--color-ice);
+    font-family: var(--font-mono);
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-weight: 800;
+    line-height: 0.95;
+    text-shadow: 0 0 18px rgb(103 232 249 / 0.26);
+  }
+
+  .command-timer {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.2rem !important;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+
+  .command-timer .command-timer-value {
+    font-size: clamp(2rem, 4vw, 2.65rem);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    text-shadow: 0 0 22px rgb(103 232 249 / 0.28);
+  }
+
+  .command-rail {
+    position: sticky;
+    top: 7.5rem;
+    align-self: start;
+  }
+
+  .command-progress-rail {
+    position: relative;
+    border-left: 2px solid rgb(103 232 249 / 0.18);
+    padding-left: 1rem;
+  }
+
+  .command-progress-rail::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(var(--color-ice), transparent 82%);
+    box-shadow: 0 0 12px rgb(103 232 249 / 0.42);
+  }
+
+  .command-grid {
+    background-color: rgb(11 18 32 / 0.74);
+    background-image:
+      linear-gradient(rgb(103 232 249 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(103 232 249 / 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .command-table thead {
+    background: rgb(21 36 61 / 0.58);
+  }
+
+  .command-table tbody tr {
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .command-table tbody tr:hover {
+    background: rgb(103 232 249 / 0.055);
+    box-shadow: inset 2px 0 var(--color-ice);
+  }
+
+  .command-tabs {
+    padding: 0.35rem;
+    border: 1px solid rgb(103 232 249 / 0.13);
+    background: rgb(14 25 43 / 0.68);
+    box-shadow: inset 0 1px rgb(255 255 255 / 0.025);
+  }
+
+  .command-tabs [data-state="active"] {
+    color: var(--color-ice);
+    background: rgb(103 232 249 / 0.1);
+    box-shadow: inset 0 -2px var(--color-ice), 0 0 18px rgb(59 130 246 / 0.09);
+  }
+
+  /* Give existing Card-like markup a consistent glass hierarchy without changing behavior. */
+  .command-canvas .bg-surface {
+    background: rgb(15 28 48 / 0.78);
+  }
+
+  .command-panel input,
+  .command-panel textarea,
+  .command-panel select,
+  .command-panel [role="combobox"] {
+    background: rgb(11 18 32 / 0.72);
+    border-color: rgb(103 232 249 / 0.16);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .command-panel input:focus,
+  .command-panel textarea:focus,
+  .command-panel select:focus,
+  .command-panel [role="combobox"]:focus-visible {
+    border-color: rgb(103 232 249 / 0.62);
+    background: rgb(11 18 32 / 0.9);
+    box-shadow: 0 0 0 3px rgb(103 232 249 / 0.1), 0 0 18px rgb(59 130 246 / 0.08);
+  }
+
+  .command-panel .bg-card.border-border {
+    background: linear-gradient(145deg, rgb(16 28 48 / 0.94), rgb(14 25 43 / 0.78));
+    border-color: rgb(103 232 249 / 0.14);
+    box-shadow: 0 16px 40px rgb(3 7 18 / 0.14), inset 0 1px rgb(255 255 255 / 0.02);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .command-stat,
+    .command-table tbody tr {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .command-rail {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .command-live-strip {
+      gap: 0.45rem;
+      padding-inline: 0.75rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+    }
+
+    .command-canvas::before {
+      background-size: 32px 32px;
+    }
+  }
+}

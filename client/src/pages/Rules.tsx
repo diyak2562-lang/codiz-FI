@@ -6,9 +6,10 @@ import { BookOpen, Timer, Code2, Trophy, AlertTriangle, CheckCircle2, Users, Shi
 
 export default function Rules() {
   return (
-    <div className="flex-1 py-12">
+    <div className="flex-1 py-12 command-page">
       <div className="container max-w-4xl">
-        <div className="mb-10">
+        <div className="command-page-header mb-10">
+          <div className="command-kicker mb-4">EVENT PROTOCOL / READ BEFORE ENTRY</div>
           <h1 className="text-3xl lg:text-4xl font-heading font-bold mb-3">
             Competition <span className="text-cyan">Rules</span>
           </h1>
@@ -23,7 +24,7 @@ export default function Rules() {
             <Shield className="w-5 h-5 text-cyan" />
             General Rules
           </h2>
-          <div className="grid gap-3">
+          <div className="command-panel command-frame rounded-lg p-5 grid gap-3">
             <RuleItem text="This is an individual event. Each participant competes alone." />
             <RuleItem text="Participants must register with their college email and select their academic year." />
             <RuleItem text="No collaboration or discussion with other participants during the rounds." />
@@ -40,7 +41,7 @@ export default function Rules() {
             <BookOpen className="w-5 h-5 text-cyan" />
             Round 1: MCQ Sprint
           </h2>
-          <div className="grid gap-3">
+          <div className="command-panel command-frame rounded-lg p-5 grid gap-3">
             <RuleItem text="Round 1 consists of 20 multiple-choice questions." />
             <RuleItem text="Questions are tailored to your year: 1st year (C, Python), 2nd year (MySQL, Python, DSA), 3rd year (Java, Python, MySQL)." />
             <RuleItem text="You have 10 minutes to complete all questions. The timer starts when you click 'Start Quiz'." />
@@ -56,7 +57,7 @@ export default function Rules() {
             <Code2 className="w-5 h-5 text-cobalt" />
             Round 2: Codiz Arena
           </h2>
-          <div className="grid gap-3">
+          <div className="command-panel command-frame rounded-lg p-5 grid gap-3">
             <RuleItem text="Round 2 consists of 6 coding problems: 2 Easy, 2 Medium, 2 Hard." />
             <RuleItem text="Time limit: 60 minutes. The timer starts when you enter the coding round." />
             <RuleItem text="You can choose any language: C, C++, Python, or Java." />
@@ -73,7 +74,7 @@ export default function Rules() {
             <Trophy className="w-5 h-5 text-cyan" />
             Leaderboard & Ranking
           </h2>
-          <div className="grid gap-3">
+          <div className="command-panel command-frame rounded-lg p-5 grid gap-3">
             <RuleItem text="The leaderboard updates in real-time after each round." />
             <RuleItem text="Rankings are based on total score (MCQ + Coding)." />
             <RuleItem text="Tie-breakers: Higher MCQ score → Faster completion time → Earlier submission." />
@@ -81,7 +82,7 @@ export default function Rules() {
         </div>
 
         {/* Important Notes */}
-        <div className="p-6 rounded-lg bg-amber/5 border border-amber/20">
+        <div className="command-panel command-frame p-6 rounded-lg bg-amber/5 border border-amber/20">
           <h2 className="font-heading font-bold text-lg mb-4 flex items-center gap-2 text-amber">
             <AlertTriangle className="w-5 h-5" />
             Important Notes

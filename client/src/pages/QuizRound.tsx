@@ -187,9 +187,9 @@ export default function QuizRound() {
 
   if (!currentUser) {
     return (
-      <div className="flex-1 py-12">
+      <div className="flex-1 py-12 command-page">
         <div className="container max-w-4xl">
-          <div className="relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
+          <div className="command-panel command-grid relative p-8 rounded-lg border border-border bg-card overflow-hidden mb-8">
             <div className="absolute inset-0 opacity-5" style={{
               backgroundImage: "linear-gradient(rgb(103 232 249 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(103 232 249 / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px"
@@ -236,9 +236,10 @@ export default function QuizRound() {
 
   if (!quizStarted && !quizFinished) {
     return (
-      <div className="flex-1 py-12">
+      <div className="flex-1 py-12 command-page">
         <div className="container max-w-3xl">
-          <h1 className="text-3xl font-heading font-bold mb-3">
+          <div className="command-kicker mb-4">MCQ SPRINT / BRIEFING</div>
+          <h1 className="command-page-header text-3xl font-heading font-bold mb-3">
             Round 1: <span className="text-cyan">MCQ Sprint</span>
           </h1>
           <p className="text-muted-foreground mb-8">
@@ -246,7 +247,7 @@ export default function QuizRound() {
             Score 15+ to qualify for the coding round.
           </p>
 
-          <div className="p-6 rounded-lg bg-card border border-border arena-glow mb-8">
+          <div className="command-panel command-grid p-6 rounded-lg bg-card border border-border arena-glow mb-8">
             <div className="grid sm:grid-cols-3 gap-4 mb-6">
               <div className="text-center">
                 <div className="font-mono font-bold text-2xl text-cyan">{mcqs.length}</div>
@@ -293,9 +294,9 @@ export default function QuizRound() {
 
   if (integrity.isDisqualified) {
     return (
-      <div className="flex-1 py-12">
+      <div className="flex-1 py-12 command-page">
         <div className="container max-w-3xl">
-          <div className="p-8 rounded-lg border border-danger/35 bg-danger/10 text-center">
+          <div className="command-panel p-8 rounded-lg border border-danger/35 bg-danger/10 text-center">
             <Lock className="w-16 h-16 text-danger mx-auto mb-4" />
             <h1 className="text-3xl font-heading font-bold mb-3">Competition Access Paused</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
@@ -323,10 +324,10 @@ export default function QuizRound() {
     const qualified = score >= 15;
 
     return (
-      <div className="flex-1 py-12">
+      <div className="flex-1 py-12 command-page">
         <div className="container max-w-3xl">
           <div
-            className={`p-8 rounded-lg border text-center mb-8 ${
+            className={`command-panel command-grid p-8 rounded-lg border text-center mb-8 ${
               qualified
                 ? "bg-success/10 border-success/30"
                 : "bg-amber/10 border-amber/30"
@@ -375,8 +376,9 @@ export default function QuizRound() {
   const isLowTime = timeLeft <= 60;
 
   return (
-    <div className="flex-1 py-8">
+    <div className="flex-1 py-8 command-page">
       <div className="container max-w-5xl">
+        <div className="command-kicker mb-4">MCQ SPRINT / LIVE SESSION</div>
         {integrity.lastWarning && (
           <div className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber">
             <div className="flex items-start gap-2">
@@ -388,7 +390,7 @@ export default function QuizRound() {
         )}
         <div className="grid lg:grid-cols-[1fr,280px] gap-6">
           {/* Question Panel */}
-          <div className="rounded-lg bg-card border border-border arena-glow p-6">
+          <div className="command-panel command-frame rounded-lg bg-card border border-border arena-glow p-6">
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -445,7 +447,7 @@ export default function QuizRound() {
               {currentQ < mcqs.length - 1 ? (
                 <Button
                   onClick={() => setCurrentQ((prev) => prev + 1)}
-                  className="gap-1 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]"
+                  className="command-button gap-1 bg-cyan text-background hover:bg-cyan-dim transition-all duration-150 active:scale-[0.97]"
                 >
                   Next
                   <ChevronRight className="w-4 h-4" />
@@ -454,7 +456,7 @@ export default function QuizRound() {
                 <AlertDialog open={showFinishConfirm} onOpenChange={setShowFinishConfirm}>
                   <AlertDialogTrigger asChild>
                     <Button
-                      className="gap-1 bg-success text-background hover:bg-success/80 transition-all duration-150 active:scale-[0.97]"
+                      className="command-button gap-1 bg-success text-background hover:bg-success/80 transition-all duration-150 active:scale-[0.97]"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       Finish Quiz
@@ -487,24 +489,24 @@ export default function QuizRound() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-4">
+          <div className="command-rail space-y-4">
             {/* Timer */}
             <div
-              className={`p-5 rounded-lg border text-center ${
+              className={`command-timer command-frame p-5 rounded-lg border text-center ${
                 isLowTime
                   ? "bg-danger/10 border-danger/30 animate-pulse"
                   : "bg-card border-border arena-glow"
               }`}
             >
               <Clock className={`w-6 h-6 mx-auto mb-2 ${isLowTime ? "text-danger" : "text-cyan"}`} />
-              <div className={`font-mono font-bold text-2xl ${isLowTime ? "text-danger" : "text-cyan"}`}>
+              <div className={`command-timer-value font-mono font-bold ${isLowTime ? "text-danger" : "text-cyan"}`}>
                 {formatTime(timeLeft)}
               </div>
               <div className="text-xs text-muted-foreground mt-1">Time Remaining</div>
             </div>
 
             {/* Progress */}
-            <div className="p-5 rounded-lg bg-card border border-border">
+            <div className="command-panel command-frame command-progress-rail p-5 rounded-lg bg-card border border-border">
               <h3 className="font-heading font-bold text-sm mb-3">Progress</h3>
               <div className="grid grid-cols-5 gap-2">
                 {mcqs.map((_, i) => (
@@ -532,7 +534,7 @@ export default function QuizRound() {
             <Button
               variant="outline"
               onClick={handleFinish}
-              className="w-full text-sm"
+              className="command-button w-full text-sm"
             >
               Submit & Finish
             </Button>

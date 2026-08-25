@@ -17,7 +17,7 @@ import Header from "./components/Header";
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col command-canvas">
       <Header />
       <Switch>
         <Route path="/" component={Home} />

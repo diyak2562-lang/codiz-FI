@@ -83,9 +83,9 @@ export default function Register() {
   };
 
   return (
-    <div className="flex-1 py-12">
+    <div className="flex-1 py-12 command-page">
       <div className="container max-w-5xl">
-        <div className="mb-10">
+        <div className="mb-10 command-page-header">
           <h1 className="text-3xl lg:text-4xl font-heading font-bold mb-3">
             Enter the <span className="text-cyan">Codiz</span>
           </h1>
@@ -96,10 +96,10 @@ export default function Register() {
 
         <div className="grid lg:grid-cols-[1fr,0.8fr] gap-8">
           {/* Auth Forms */}
-          <div className="rounded-lg bg-card border border-border arena-glow p-6">
+          <div className="command-panel rounded-lg bg-card border border-border arena-glow p-6">
             {!adminMode ? (
               <Tabs defaultValue="register" className="w-full">
-                <TabsList className="grid grid-cols-2 mb-6">
+                <TabsList className="command-tabs grid grid-cols-2 mb-6">
                   <TabsTrigger value="register">Register</TabsTrigger>
                   <TabsTrigger value="login">Login</TabsTrigger>
                 </TabsList>
@@ -381,7 +381,7 @@ function InfoCard({
   description: string;
 }) {
   return (
-    <div className="flex items-start gap-4 p-4 rounded-lg bg-card border border-border hover:arena-glow transition-all duration-300">
+    <div className="command-panel flex items-start gap-4 p-4 rounded-lg bg-card border border-border hover:arena-glow transition-all duration-300">
       <div className="w-10 h-10 rounded-md bg-cyan/10 flex items-center justify-center text-cyan shrink-0">
         {icon}
       </div>

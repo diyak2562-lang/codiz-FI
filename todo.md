@@ -108,3 +108,7 @@
 - [x] Fix organizer tab dock overflow and label collisions at narrow mobile widths
 - [x] Re-run and review full desktop and mobile screenshots after the Admin tab fix, then save the redesign checkpoint
 - [x] Save the final Neon Command Center redesign checkpoint after the completed post-fix review
+- [x] Reproduce Register, Enter Codiz, and View Rules click/navigation failures — verified working in preview and published production
+- [x] Audit route wiring, link targets, and possible overlays without changing competition behavior — no blocking overlay or route defect found
+- [x] Restore affected navigation interactions while preserving the CSS-only redesign — no application-code change required
+- [x] Validate the repaired navigation flows and run automated checks before checkpoint — routes, form validation, console, TypeScript, and 13 tests verified

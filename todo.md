@@ -112,3 +112,11 @@
 - [x] Audit route wiring, link targets, and possible overlays without changing competition behavior — no blocking overlay or route defect found
 - [x] Restore affected navigation interactions while preserving the CSS-only redesign — no application-code change required
 - [x] Validate the repaired navigation flows and run automated checks before checkpoint — routes, form validation, console, TypeScript, and 13 tests verified
+- [x] Audit the current Codiz project for local VS Code prerequisites without changing application behavior
+- [x] Create a VS Code setup guide and portable archive of the unchanged project
+- [x] Validate the package install, type check, and local development command
+- [x] Deliver the VS Code package and setup instructions
+- [x] Run the packaged project from a clean extracted copy with a sample local environment and verify `pnpm dev` starts
+- [x] Attach the VS Code archive and setup guide in the final handoff
+- [ ] Attach the VS Code-ready zip archive in the user-facing handoff
+- [ ] Include the VS Code setup guide in the user-facing handoff

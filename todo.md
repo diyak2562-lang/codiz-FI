@@ -118,5 +118,5 @@
 - [x] Deliver the VS Code package and setup instructions
 - [x] Run the packaged project from a clean extracted copy with a sample local environment and verify `pnpm dev` starts
 - [x] Attach the VS Code archive and setup guide in the final handoff
-- [ ] Attach the VS Code-ready zip archive in the user-facing handoff
-- [ ] Include the VS Code setup guide in the user-facing handoff
+- [x] Attach the VS Code-ready zip archive in the user-facing handoff
+- [x] Include the VS Code setup guide in the user-facing handoff

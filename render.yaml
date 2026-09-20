@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: codiz
+    env: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/execute/health
+    autoDeploy: true

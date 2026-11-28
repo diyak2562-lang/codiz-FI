@@ -5,9 +5,8 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { ENV } from "./_core/env";
 import { upsertUser } from "./db";
 
-// Admin credentials — hardcoded for the admin panel login
-// Password: Codiz2026!admin
-// Hash generated with: bcrypt.hash("Codiz2026!admin", 10)
+// Admin credentials are validated server-side. Rotate this deployment's
+// organizer credential before making the application publicly reachable.
 const ADMIN_USERNAME = "codiz_admin";
 const ADMIN_PASSWORD_HASH = "$2b$10$2rbQIZv9zOAzCpAxtAHfNu7pWotyk0rUJBwUc1ucEbgSIJDsKMpe.";
 

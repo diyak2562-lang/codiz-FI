@@ -33,9 +33,7 @@ interface AuthContextType extends AuthState {
   updateScore: (updates: Partial<User>) => void;
 }
 
-// Admin credentials are now validated server-side via /api/admin/login
-// Username: codiz_admin, Password: Codiz2026!admin
-// (The old hardcoded password "Arena2026!" is replaced by the server-side validation)
+// Admin credentials are validated server-side via /api/admin/login.
 
 const AuthContext = createContext<AuthContextType | null>(null);
 

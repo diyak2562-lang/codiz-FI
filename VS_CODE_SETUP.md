@@ -164,16 +164,11 @@ Create `.vscode/launch.json` in the project folder with this content if you want
 }
 ```
 
-## Current organizer login
+## Organizer login and security
 
-Use the following only for your local copy of the current project:
+Use the organizer credentials configured for your private deployment. Do not publish organizer credentials in this repository or share them with participants. Rotate the organizer password and `JWT_SECRET` before using a publicly reachable deployment.
 
-| Field | Value |
-|---|---|
-| Username | `codiz_admin` |
-| Password | `Codiz2026!admin` |
-
-Change this before using a publicly reachable local deployment. Also, keep the development server on `localhost`; the executor compiles participant code on the same computer, so it should not be exposed to an untrusted public network without stronger isolated execution infrastructure.
+Keep the development server on `localhost`; the executor compiles participant code on the same computer, so it should not be exposed to an untrusted public network without stronger isolated execution infrastructure.
 
 ## Common issues
 
